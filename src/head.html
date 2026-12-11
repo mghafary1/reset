@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111512" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reset">
+<title>Reset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700;7..72,800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a private field notebook for one month; warm, encouraging, never clinical
+   IDEA: a paper notebook on a desk: dot-grid pages, ink stamps, a taped note, tally marks
+   PICTURE: the month as 30 ink dots that get stamped as days are kept
+   COLOUR and TYPE: paper and forest green, one ink colour per habit, ember for heat; Literata, Figtree, Caveat for the handwritten bits
+   LAYOUT: sidebar plus a dashboard grid on desktop; one column with a bottom bar on phones */
+:root{
+  --paper:#f6f1e6;--dots:#e3dac6;--card:#fffdf7;--ink:#1d2620;--mute:#6c7067;--line:#e8e0cf;--fill:#f3ede0;
+  --forest:#1f5c45;--forest2:#dcebdf;--ember:#d4502a;--ochre:#c08a1e;--plum:#7b3f6f;--blue:#2c5a88;--teal:#23797a;--rose:#c03b57;
+  --shadow:0 1px 0 rgba(60,45,20,.05),0 8px 24px -12px rgba(60,45,20,.22);
+}
+@media(prefers-color-scheme:dark){:root{
+  --paper:#111512;--dots:#202721;--card:#1a201c;--ink:#ece6d6;--mute:#979c92;--line:#2b332d;--fill:#232a25;
+  --forest:#6cc69a;--forest2:#1f3a2c;--ember:#ff8a5c;--ochre:#e7b04a;--plum:#d58cc5;--blue:#7fb0e6;--teal:#5cc6c4;--rose:#f07c95;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.7)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:16.5px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background:var(--paper) radial-gradient(var(--dots) 1.2px,transparent 1.3px) 0 0/22px 22px;min-height:100vh}
+h1,h2,h3,.serif{font-family:Literata,Georgia,serif;margin:0;line-height:1.08}
+h1{font-size:clamp(32px,5vw,44px);font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:19px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.hand{font-family:Caveat,cursive}
+.mute{color:var(--mute);font-size:15px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--fill);min-height:46px;outline:0}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:var(--forest);box-shadow:0 0 0 3px color-mix(in srgb,var(--forest) 20%,transparent)}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 16px;font-weight:600}
+button:focus-visible,a:focus-visible{outline:2.5px solid var(--ember);outline-offset:2px}
+.btn{background:var(--forest);border-color:var(--forest);color:var(--card)}
+.ghost{background:none;border:0;color:var(--forest);padding:8px 4px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+label.f{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:14px 2px 6px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.g2 label.f{margin-top:0}
+.full{grid-column:1/-1}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{justify-content:space-between}
+a{color:var(--forest)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
