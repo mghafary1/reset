@@ -4,6 +4,11 @@ import { useStore, live, update, remove, images } from "../lib/store.js";
 import { nid, todayK, nice } from "../lib/dates.js";
 import { PageHead, Empty, DeleteButton, toast } from "../ui/ui.jsx";
 import Icon from "../ui/icons.jsx";
+import MarkupEditor from "../ui/MarkupEditor.jsx";
+
+// A picture shows its marked-up copy when there is one.
+const shown = (n, p) => (n.marks && n.marks[p] && n.marks[p].path) || p;
+const markPaths = (n, keep = []) => Object.entries(n.marks || {}).filter(([p]) => !keep.includes(p)).map(([, m]) => m.path);
 
 // Categories. Add or rename here: [id, label, colour]
 export const CATS = [
@@ -59,9 +64,20 @@ function Img({ path, onOpen, className = "" }) {
   useEffect(() => { let off = false; images.url(path).then((u) => !off && setUrl(u)); return () => { off = true; }; }, [path]);
   return url ? <img className={className} src={url} alt="" loading="lazy" onClick={onOpen ? () => onOpen(url) : undefined} /> : <div className={`${className} imgph`} />;
 }
-function Lightbox({ url, onClose }) {
+function Lightbox({ n, path, onClose, onMark }) {
+  const marked = !!(n.marks && n.marks[path]); const [orig, setOrig] = useState(false); const [url, setUrl] = useState("");
+  useEffect(() => { let off = false; images.url(orig ? path : shown(n, path)).then((u) => !off && setUrl(u)); return () => { off = true; }; }, [path, orig, n.marks]);
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); addEventListener("keyup", k); return () => removeEventListener("keyup", k); }, []);
-  return <div className="lightbox" onClick={onClose} role="dialog" aria-label="Picture"><img src={url} alt="" /><button className="rbtn lbclose" aria-label="Close">✕</button></div>;
+  return (
+    <div className="lightbox" onClick={onClose} role="dialog" aria-label="Picture">
+      {url && <img src={url} alt="" />}
+      <div className="lbbar" onClick={(e) => e.stopPropagation()}>
+        {marked && <button className="rbtn" onClick={() => setOrig(!orig)}>{orig ? "Show marked up" : "Show original"}</button>}
+        <button className="btn" onClick={onMark}>Mark up</button>
+        <button className="rbtn" onClick={onClose} aria-label="Close">✕</button>
+      </div>
+    </div>
+  );
 }
 
 /* ---------- editor ---------- */
@@ -83,8 +99,11 @@ function Editor({ id, note, onDone }) {
     e && e.preventDefault();
     if (!f.title.trim() && !f.body.trim() && !f.images.length) return onDone(null);
     const key = id || nid();
-    update("notes", key, (n) => Object.assign(n, { ...f, title: f.title.trim(), created: n.created || todayK(), edited: todayK() }));
-    images.remove(original.current.filter((p) => !f.images.includes(p)));
+    const gone = original.current.filter((p) => !f.images.includes(p));
+    const goneMarks = gone.map((p) => f.marks && f.marks[p] && f.marks[p].path).filter(Boolean);
+    const marks = Object.fromEntries(Object.entries(f.marks || {}).filter(([p]) => f.images.includes(p)));
+    update("notes", key, (n) => Object.assign(n, { ...f, marks, title: f.title.trim(), created: n.created || todayK(), edited: todayK() }));
+    images.remove([...gone, ...goneMarks]);
     toast("Note saved"); onDone(key);
   };
   return (
@@ -99,7 +118,7 @@ function Editor({ id, note, onDone }) {
         <span className="mute" style={{ fontSize: 13 }}>{busy ? `Uploading ${busy}…` : "You can also paste a screenshot."}</span>
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       </div>
-      {f.images.length > 0 && <div className="thumbs">{f.images.map((p) => <div key={p} className="thumb"><Img path={p} /><button type="button" aria-label="Remove picture" onClick={() => setF({ ...f, images: f.images.filter((x) => x !== p) })}>✕</button></div>)}</div>}
+      {f.images.length > 0 && <div className="thumbs">{f.images.map((p) => <div key={p} className="thumb"><Img path={shown(f, p)} /><button type="button" aria-label="Remove picture" onClick={() => setF({ ...f, images: f.images.filter((x) => x !== p) })}>✕</button></div>)}</div>}
       {f.body.trim() && <div className="preview"><div className="mute" style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>How it will look</div><Bullets body={f.body} /></div>}
       <div className="row sp" style={{ marginTop: 14 }}>
         <button type="button" className="ghost" onClick={() => onDone(id || null)}>Cancel</button>
@@ -111,7 +130,16 @@ function Editor({ id, note, onDone }) {
 
 /* ---------- one note, full view ---------- */
 function NoteView({ id, n, onBack, onEdit }) {
-  const [lb, setLb] = useState(""); const [c, l] = [catOf(n.cat)[2], catOf(n.cat)[1]];
+  const [lb, setLb] = useState(""); const [mk, setMk] = useState(null); const [c, l] = [catOf(n.cat)[2], catOf(n.cat)[1]];
+  const openMarkup = async (p) => { const u = await images.url(p); if (u) setMk({ path: p, url: u }); else toast("Couldn't load the picture."); };
+  const saveMarkup = async (blob, shapes) => {
+    const old = n.marks && n.marks[mk.path] && n.marks[mk.path].path;
+    if (!shapes.length) { update("notes", id, (x) => { const m = { ...(x.marks || {}) }; delete m[mk.path]; x.marks = m; }); if (old) images.remove([old]); setMk(null); toast("Back to the original"); return; }
+    const path = await images.uploadFile(blob, "marks", "jpg", "image/jpeg");
+    update("notes", id, (x) => { x.marks = { ...(x.marks || {}), [mk.path]: { path, shapes } }; });
+    if (old) images.remove([old]);
+    setMk(null); setLb(""); toast("Marked up. The original is kept.");
+  };
   const copy = async () => {
     const text = `${n.title ? n.title + "\n" : ""}[${l}${tagsOf(n).length ? " · " + tagsOf(n).join(", ") : ""}]\n\n${n.body || ""}`;
     try { await navigator.clipboard.writeText(text); toast("Copied. Paste it to Claude for more explanation."); } catch (e) { toast("Couldn't copy. Select the text instead."); }
@@ -129,10 +157,16 @@ function NoteView({ id, n, onBack, onEdit }) {
         <h1 style={{ fontSize: "clamp(28px,4vw,38px)", margin: "10px 0 4px" }}>{n.title || "Untitled"}</h1>
         <div className="mute" style={{ fontSize: 13, marginBottom: 16 }}>{n.created && `Written ${nice(n.created)}`}{n.edited && n.edited !== n.created && ` · edited ${nice(n.edited)}`}</div>
         <Bullets body={n.body} />
-        {(n.images || []).length > 0 && <div className="gallery">{n.images.map((p) => <Img key={p} path={p} className="gimg" onOpen={setLb} />)}</div>}
-        <div className="row" style={{ marginTop: 18 }}><span style={{ marginLeft: "auto" }}><DeleteButton onDelete={() => { images.remove(n.images || []); remove("notes", id); onBack(); }} /></span></div>
+        {(n.images || []).length > 0 && <div className="gallery">{n.images.map((p) => (
+          <div key={p} className="gitemwrap">
+            <Img path={shown(n, p)} className="gimg" onOpen={() => setLb(p)} />
+            <div className="gbtns">{n.marks && n.marks[p] && <span className="pill">Marked up</span>}<button onClick={() => openMarkup(p)}>✎ Mark up</button></div>
+          </div>
+        ))}</div>}
+        <div className="row" style={{ marginTop: 18 }}><span style={{ marginLeft: "auto" }}><DeleteButton onDelete={() => { images.remove([...(n.images || []), ...markPaths(n)]); remove("notes", id); onBack(); }} /></span></div>
       </article>
-      {lb && <Lightbox url={lb} onClose={() => setLb("")} />}
+      {lb && !mk && <Lightbox n={n} path={lb} onClose={() => setLb("")} onMark={() => openMarkup(lb)} />}
+      {mk && <MarkupEditor src={mk.url} shapes={(n.marks && n.marks[mk.path] && n.marks[mk.path].shapes) || []} onSave={saveMarkup} onClose={() => setMk(null)} />}
     </>
   );
 }
@@ -171,7 +205,7 @@ export default function Notes() {
               <div className="row sp" style={{ gap: 6 }}><span className="row" style={{ gap: 6 }}><span className="catdot" />{l}</span>{n.pinned && <span className="pin">Pinned</span>}</div>
               <h3>{n.title || "Untitled"}</h3>
               <Bullets body={n.body} limit={4} />
-              {(n.images || []).length > 0 && <div className="nthumbs">{n.images.slice(0, 3).map((p) => <Img key={p} path={p} />)}{n.images.length > 3 && <span>+{n.images.length - 3}</span>}</div>}
+              {(n.images || []).length > 0 && <div className="nthumbs">{n.images.slice(0, 3).map((p) => <Img key={p} path={shown(n, p)} />)}{n.images.length > 3 && <span>+{n.images.length - 3}</span>}</div>}
               <div className="row sp" style={{ marginTop: 8 }}><span className="row" style={{ gap: 4 }}>{tagsOf(n).slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}</span><span className="mute" style={{ fontSize: 12 }}>{n.edited ? nice(n.edited) : ""}</span></div>
             </button>
           ); })}
