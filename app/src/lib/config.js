@@ -1,3 +1,6 @@
+// Shown in Settings so you can tell which version your device is running.
+export const VERSION = "1.4 · Dec 11";
+
 // App-wide settings you might want to change.
 
 // The 30 days: Dec 12, 2026 to Jan 10, 2027.

@@ -16,7 +16,10 @@ const FONTS = { serif: ['Literata, Georgia, serif', "Serif"], sans: ['Figtree, s
 // About one printed page of text, used to turn progress into "pages read".
 const CHARS_PER_LOC = 1600;
 
-const loadPrefs = () => { try { return { size: 110, theme: "paper", font: "serif", ...JSON.parse(localStorage.getItem(PREFS) || "{}") }; } catch (e) { return { size: 110, theme: "paper", font: "serif" }; } };
+// Phones default to scrolling (most reliable); computers default to pages.
+const isTouch = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+const DEF = { size: 110, theme: "paper", font: "serif", flow: isTouch ? "scroll" : "pages" };
+const loadPrefs = () => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(PREFS) || "{}") }; } catch (e) { return DEF; } };
 
 export default function Reader({ id, onClose }) {
   const { S } = useStore(); const b = S.books[id] || {};
@@ -33,7 +36,10 @@ export default function Reader({ id, onClose }) {
   useEffect(() => {
     const url = bookFile(id); if (!url) return;
     const book = ePub(url); bookRef.current = book;
-    const r = book.renderTo(host.current, { width: "100%", height: "100%", flow: "paginated", spread: "none", allowScriptedContent: false });
+    const scroll = prefs.flow === "scroll";
+    const r = book.renderTo(host.current, scroll
+      ? { width: "100%", height: "100%", flow: "scrolled-doc", manager: "continuous", allowScriptedContent: false }
+      : { width: "100%", height: "100%", flow: "paginated", spread: "none", allowScriptedContent: false });
     rend.current = r;
     r.themes.default({ "p": { "line-height": "1.65 !important" }, "a": { color: "inherit !important" } });
     // Standard Ebooks hide some headings at left:-999em, which breaks paging. Hide them in place instead.
@@ -41,7 +47,8 @@ export default function Reader({ id, onClose }) {
     r.hooks.content.register((c) => c.addStylesheet("https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Figtree:wght@400;600&display=swap"));
     applyPrefs(r, prefs);
     // First open: skip the title page and imprint, start at the text itself.
-    const start = b.cfi ? Promise.resolve(b.cfi) : book.loaded.navigation.then((nav) => { const lm = (nav.landmarks || []).find((l) => String(l.type || "").includes("bodymatter")); return lm ? lm.href : undefined; }).catch(() => undefined);
+    const saved = (getS().books[id] || {}).cfi;
+    const start = saved ? Promise.resolve(saved) : book.loaded.navigation.then((nav) => { const lm = (nav.landmarks || []).find((l) => String(l.type || "").includes("bodymatter")); return lm ? lm.href : undefined; }).catch(() => undefined);
     start.then((at) => r.display(at)).catch(() => setErr("Couldn't open this book."));
 
     book.loaded.navigation.then((nav) => setToc(flatten(nav.toc))).catch(() => {});
@@ -73,13 +80,13 @@ export default function Reader({ id, onClose }) {
     function key(e) { if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); if (e.key === "Escape") onClose(); }
     const ro = new ResizeObserver(() => { try { r.resize(); } catch (e) {} }); ro.observe(host.current);
     return () => { window.removeEventListener("keyup", key); ro.disconnect(); try { book.destroy(); } catch (e) {} };
-  }, [id]);
+  }, [id, prefs.flow]);
 
   useEffect(() => { if (rend.current) applyPrefs(rend.current, prefs); try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} }, [prefs]);
 
   const t = THEMES[prefs.theme];
   return (
-    <div className="reader" style={{ "--rbg": t.bg, "--rink": t.ink }}>
+    <div className={`reader ${prefs.flow === "scroll" ? "scrollmode" : ""}`} style={{ "--rbg": t.bg, "--rink": t.ink }}>
       <header className="rtop">
         <button className="rbtn" onClick={onClose} aria-label="Close book">‹ Shelf</button>
         <div className="rtitle"><b>{b.title}</b><span>{chapter}</span></div>
@@ -92,6 +99,7 @@ export default function Reader({ id, onClose }) {
         <div className="rpanel">
           <div className="rrow"><span>Size</span><button className="rbtn" onClick={() => setPrefs({ ...prefs, size: Math.max(80, prefs.size - 10) })}>A−</button><b>{prefs.size}%</b><button className="rbtn" onClick={() => setPrefs({ ...prefs, size: Math.min(180, prefs.size + 10) })}>A+</button></div>
           <div className="rrow"><span>Page</span>{Object.entries(THEMES).map(([k, x]) => <button key={k} className={`swatch ${prefs.theme === k ? "on" : ""}`} style={{ background: x.bg, color: x.ink }} onClick={() => setPrefs({ ...prefs, theme: k })}>{x.label}</button>)}</div>
+          <div className="rrow"><span>Read</span>{[["pages", "Pages"], ["scroll", "Scroll"]].map(([k, l]) => <button key={k} className={`swatch ${prefs.flow === k ? "on" : ""}`} onClick={() => setPrefs({ ...prefs, flow: k })}>{l}</button>)}</div>
           <div className="rrow"><span>Font</span>{Object.entries(FONTS).map(([k, [, l]]) => <button key={k} className={`swatch ${prefs.font === k ? "on" : ""}`} onClick={() => setPrefs({ ...prefs, font: k })}>{l}</button>)}</div>
         </div>
       )}
@@ -104,7 +112,7 @@ export default function Reader({ id, onClose }) {
         <button className="rnav prev" onClick={() => turn(-1)} aria-label="Previous page">‹</button>
         <div className="rhost" ref={host} />
         {/* Touch layer over the page: swipe or tap the edges to turn. Works the same on every phone. */}
-        <div className="rtouch"
+        {prefs.flow !== "scroll" && <div className="rtouch"
           onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }}
           onTouchEnd={(e) => {
             const s0 = touch.current; if (!s0) return; const t1 = e.changedTouches[0]; const dx = t1.clientX - s0.x, dy = t1.clientY - s0.y;
@@ -112,15 +120,15 @@ export default function Reader({ id, onClose }) {
             else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { e.preventDefault(); tap(t1.clientX, e.currentTarget); }
             touch.current = null;
           }}
-          onClick={(e) => tap(e.clientX, e.currentTarget)} />
+          onClick={(e) => tap(e.clientX, e.currentTarget)} />}
         <button className="rnav next" onClick={() => turn(1)} aria-label="Next page">›</button>
         {err && <p className="rerr">{err}</p>}
       </div>
       <footer className="rfoot">
-        <button className="rbtn rpn" onClick={() => turn(-1)} aria-label="Previous page">‹</button>
+        {prefs.flow !== "scroll" && <button className="rbtn rpn" onClick={() => turn(-1)} aria-label="Previous page">‹</button>}
         <div className="rbar"><i style={{ width: (pct * 100).toFixed(1) + "%" }} /></div>
         <span>{locsReady ? `${Math.round(pct * 100)}%` : "Measuring…"}</span>
-        <button className="rbtn rpn" onClick={() => turn(1)} aria-label="Next page">›</button>
+        {prefs.flow !== "scroll" && <button className="rbtn rpn" onClick={() => turn(1)} aria-label="Next page">›</button>}
       </footer>
     </div>
   );

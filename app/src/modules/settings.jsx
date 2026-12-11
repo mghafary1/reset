@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useStore, settings, update, auth } from "../lib/store.js";
-import { METHODS } from "../lib/config.js";
+import { METHODS, VERSION } from "../lib/config.js";
 import { todayK } from "../lib/dates.js";
 import { usePrayerTimes, ampm } from "../lib/prayer.js";
 import { Card, PageHead, Field, toast } from "../ui/ui.jsx";
@@ -41,6 +41,7 @@ export default function Settings() {
           <p style={{ margin: "0 0 4px" }}>{meta.user ? meta.user.email : "This device only"}</p>
           <p className="mute" style={{ margin: "0 0 14px" }}>{meta.status || "Saved on this device"}</p>
           {meta.user && <button className="danger" onClick={() => auth.signOut()}>Sign out</button>}
+          <div className="ver">Version {VERSION}</div>
         </Card>
       </div>
     </>
