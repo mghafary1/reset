@@ -2,7 +2,7 @@
 // and counts what you read toward today's pages.
 import { useEffect, useRef, useState } from "react";
 import ePub from "epubjs";
-import { useStore, update, updateDay, getS } from "../lib/store.js";
+import { useStore, update, updateDay, getS, images } from "../lib/store.js";
 import { bookFile } from "../lib/content.js";
 import { todayK } from "../lib/dates.js";
 
@@ -34,8 +34,12 @@ export default function Reader({ id, onClose }) {
 
   // open the book
   useEffect(() => {
-    const url = bookFile(id); if (!url) return;
-    const book = ePub(url); bookRef.current = book;
+    let off = false, cleanup = null;
+    sourceOf(id, getS().books[id]).then((src) => { if (!off && src) cleanup = setup(src); else if (!src) setErr("Couldn't open this book."); }).catch(() => setErr("Couldn't open this book. Check your connection."));
+    return () => { off = true; cleanup && cleanup(); };
+
+    function setup(src) {
+    const book = ePub(src); bookRef.current = book;
     const scroll = prefs.flow === "scroll";
     const r = book.renderTo(host.current, scroll
       ? { width: "100%", height: "100%", flow: "scrolled-doc", manager: "continuous", allowScriptedContent: false }
@@ -80,6 +84,7 @@ export default function Reader({ id, onClose }) {
     function key(e) { if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); if (e.key === "Escape") onClose(); }
     const ro = new ResizeObserver(() => { try { r.resize(); } catch (e) {} }); ro.observe(host.current);
     return () => { window.removeEventListener("keyup", key); ro.disconnect(); try { book.destroy(); } catch (e) {} };
+    }
   }, [id, prefs.flow]);
 
   useEffect(() => { if (rend.current) applyPrefs(rend.current, prefs); try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} }, [prefs]);
@@ -132,6 +137,15 @@ export default function Reader({ id, onClose }) {
       </footer>
     </div>
   );
+}
+
+/** Where to load a book from: the app's free library, or your own private storage. */
+async function sourceOf(id, b) {
+  const local = bookFile(id); if (local) return local;
+  if (!b || !b.file) return null;
+  const url = await images.url(b.file); if (!url) return null;
+  const res = await fetch(url); if (!res.ok) return null;
+  return await res.arrayBuffer();
 }
 
 function applyPrefs(r, p) {

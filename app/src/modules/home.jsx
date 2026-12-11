@@ -5,7 +5,7 @@ import { todayK, dayNum, nice, key, add } from "../lib/dates.js";
 import { QUOTES } from "../lib/content.js";
 import { usePrayerTimes, nextPrayer, ampm, leftText } from "../lib/prayer.js";
 import { Card, MonthDots, Top3, Minimums, Prayers, Tally } from "../ui/ui.jsx";
-import { Cover, lastBook, openBook } from "./reading.jsx";
+import { Cover, lastBook, openBook, hasFile } from "./reading.jsx";
 import { bookFile } from "../lib/content.js";
 
 /** Re-render every minute (for the prayer countdown). */
@@ -83,7 +83,7 @@ export default function Home({ go }) {
                   <div>
                     <b>{b.title}</b><div className="mute">{b.author}</div>
                     {b.pct > 0 && <div className="bprog" style={{ margin: "8px 0 2px" }}><i style={{ width: (b.pct * 100).toFixed(1) + "%" }} /></div>}
-                    {bookFile(id)
+                    {hasFile(id, b)
                       ? <button className="btn" style={{ marginTop: 10 }} onClick={() => { openBook(id); go("read"); }}>{b.pct > 0 ? `Continue · ${Math.round(b.pct * 100)}%` : "Start reading"}</button>
                       : b.note && <div className="hand" style={{ color: "var(--ember)", fontSize: 19 }}>{b.note}</div>}
                   </div>

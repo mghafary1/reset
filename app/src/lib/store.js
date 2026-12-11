@@ -137,6 +137,14 @@ export const images = {
     if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Picture storage isn't set up yet." : error.message);
     return path;
   },
+  /** Upload any file (no shrinking) under <user id>/<folder>/. Returns its path. */
+  async uploadFile(blob, folder, ext, type) {
+    if (!client || !meta.user) throw new Error("Sign in first.");
+    const path = `${meta.user.id}/${folder}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await client.storage.from(BUCKET).upload(path, blob, { contentType: type, upsert: false });
+    if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Storage isn't set up yet." : /size|large/i.test(error.message) ? "That file is too big to upload." : error.message);
+    return path;
+  },
   async url(path) {
     const c = urlCache.get(path); if (c && c.exp > Date.now()) return c.url;
     if (!client) return "";

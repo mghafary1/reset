@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useStore, live, update, remove } from "../lib/store.js";
+import { useStore, live, update, remove, images } from "../lib/store.js";
+import ePub from "epubjs";
 import { nid, nice } from "../lib/dates.js";
 import { bookFile, bookCover } from "../lib/content.js";
 import { Card, PageHead, Stats, DeleteButton, toast } from "../ui/ui.jsx";
@@ -9,16 +10,25 @@ const COVERS = ["#1f5c45", "#7b3f6f", "#2c5a88", "#23797a", "#b8461f", "#8f6511"
 export const coverOf = (t) => COVERS[[...String(t)].reduce((a, c) => (a * 131 + c.charCodeAt(0)) >>> 0, 3) % COVERS.length];
 const STATUS = ["Reading", "Up next", "Finished"];
 
+/** True if the book can open in the reader (free library or your own upload). */
+export const hasFile = (id, b) => !!(bookFile(id) || (b && b.file));
+
 // Lets other pages (Home) open a book: set it, then go to #read.
 let pendingOpen = null;
 export const openBook = (id) => { pendingOpen = id; };
 
 /** The most recently opened book that has a file. */
 export function lastBook(S) {
-  return live(S, "books").filter(([id, b]) => bookFile(id) && b.last).sort((a, b) => (b[1].last || "").localeCompare(a[1].last || "") || (b[1].upd || 0) - (a[1].upd || 0))[0] || null;
+  return live(S, "books").filter(([id, b]) => hasFile(id, b) && b.last).sort((a, b) => (b[1].last || "").localeCompare(a[1].last || "") || (b[1].upd || 0) - (a[1].upd || 0))[0] || null;
 }
 
+function OwnCover({ path, b, small }) {
+  const [u, setU] = useState("");
+  useEffect(() => { let off = false; images.url(path).then((x) => !off && setU(x)); return () => { off = true; }; }, [path]);
+  return u ? <img className={`cover img ${small ? "sm" : ""}`} src={u} alt={`Cover of ${b.title}`} /> : <div className={`cover ${small ? "sm" : ""}`} style={{ "--bc": coverOf(b.title) }}><h3>{b.title}</h3><span>{b.author}</span></div>;
+}
 export function Cover({ id, b, small }) {
+  if (!bookCover(id) && b.cover) return <OwnCover path={b.cover} b={b} small={small} />;
   const src = bookCover(id);
   return src
     ? <img className={`cover img ${small ? "sm" : ""}`} src={src} alt={`Cover of ${b.title}`} loading="lazy" />
@@ -28,10 +38,10 @@ const Progress = ({ pct }) => <div className="bprog" aria-label={`${Math.round(p
 const q = (t) => encodeURIComponent(t);
 
 function Book({ id, b, onOpen }) {
-  const file = bookFile(id);
+  const file = hasFile(id, b);
   return (
     <div className="book">
-      <button className="coverbtn" onClick={() => file && onOpen(id)} disabled={!file} aria-label={file ? `Read ${b.title}` : b.title}><Cover id={id} b={b} />{file && <span className="free">Free · in app</span>}</button>
+      <button className="coverbtn" onClick={() => file && onOpen(id)} disabled={!file} aria-label={file ? `Read ${b.title}` : b.title}><Cover id={id} b={b} />{file && <span className="free">{b.file ? "Yours · in app" : "Free · in app"}</span>}</button>
       {b.pct > 0 && <Progress pct={b.pct} />}
       <div className="btitle"><b>{b.title}</b><span className="mute">{b.author}</span></div>
       <input className="hand note-in" value={b.note || ""} placeholder="add a note" onChange={(e) => update("books", id, (x) => { x.note = e.target.value; })} aria-label={`Note for ${b.title}`} />
@@ -40,7 +50,7 @@ function Book({ id, b, onOpen }) {
         : <div className="row" style={{ gap: 6 }}><a className="chipbtn" href={`https://www.overdrive.com/search?q=${q(b.title)}`} target="_blank" rel="noopener noreferrer">Library</a><a className="chipbtn" href={`https://www.amazon.com/s?k=${q(b.title + " " + b.author + " kindle")}`} target="_blank" rel="noopener noreferrer">Kindle</a></div>}
       <div className="row sp" style={{ flexWrap: "nowrap" }}>
         <select value={b.status} onChange={(e) => update("books", id, (x) => { x.status = e.target.value; })} aria-label={`Status of ${b.title}`}>{STATUS.map((o) => <option key={o}>{o}</option>)}</select>
-        <DeleteButton onDelete={() => remove("books", id)} />
+        <DeleteButton onDelete={() => { images.remove([b.file, b.cover].filter(Boolean)); remove("books", id); }} />
       </div>
     </div>
   );
@@ -56,6 +66,25 @@ export default function Reading() {
   const addBook = (e) => { e.preventDefault(); if (!title.trim()) return; update("books", nid(), (b) => Object.assign(b, { title: title.trim(), author: author.trim(), status: "Up next", note: "" })); setTitle(""); setAuthor(""); toast("Added to the shelf"); };
   const last = lastBook(S);
   const free = bs.filter(([id]) => bookFile(id)).length;
+  const [busy, setBusy] = useState("");
+  const addOwn = async (file) => {
+    if (!file) return;
+    if (!/\.epub$/i.test(file.name)) return toast("Pick an EPUB file.");
+    if (!images.ready) return toast("Sign in first.");
+    try {
+      setBusy("Reading the book…");
+      const buf = await file.arrayBuffer(); const book = ePub(buf); const meta = await book.loaded.metadata;
+      let cover = "";
+      try { const cu = await book.coverUrl(); if (cu) { const blob = await (await fetch(cu)).blob(); setBusy("Uploading the cover…"); cover = await images.uploadFile(blob, "books", blob.type === "image/png" ? "png" : "jpg", blob.type || "image/jpeg"); } } catch (e) {}
+      setBusy("Uploading the book…");
+      const path = await images.uploadFile(new Blob([buf], { type: "application/epub+zip" }), "books", "epub", "application/epub+zip");
+      try { book.destroy(); } catch (e) {}
+      const title = (meta.title || file.name.replace(/\.epub$/i, "")).trim(), author = (meta.creator || "").trim();
+      update("books", nid(), (x) => Object.assign(x, { title, author, status: "Up next", note: "", file: path, cover }));
+      toast(`${title} is on your shelf`);
+    } catch (e) { toast(e.message || "Couldn't add that book."); }
+    finally { setBusy(""); }
+  };
 
   if (open) return <Reader id={open} onClose={() => setOpen(null)} />;
   return (
@@ -90,7 +119,15 @@ export default function Reading() {
           <div className="g2"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" required /><input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" /></div>
           <button className="btn wide" style={{ marginTop: 10 }}>Add to shelf</button>
         </form>
-        <Card span={6}><p className="mute" style={{ margin: 0 }}>Books with a green tag are free public-domain editions from Standard Ebooks, and they open right here. For the others, the Library button searches OverDrive, which works with the free Libby app and a library card.</p></Card>
+        <section className="card s6">
+          <h2>Add your own book</h2>
+          <p className="mute" style={{ marginTop: 0 }}>Choose an EPUB from your phone or computer. It goes into your private storage, which only your login can open, and syncs like the rest.</p>
+          <label className="btn wide" style={{ cursor: busy ? "default" : "pointer", opacity: busy ? 0.7 : 1 }}>
+            {busy || "Choose an EPUB file"}
+            <input type="file" accept=".epub,application/epub+zip" hidden disabled={!!busy} onChange={(e) => { addOwn(e.target.files[0]); e.target.value = ""; }} />
+          </label>
+        </section>
+        <Card span={12}><p className="mute" style={{ margin: 0 }}>Books with a green tag are free public-domain editions from Standard Ebooks, and they open right here. For the others, the Library button searches OverDrive, which works with the free Libby app and a library card.</p></Card>
       </div>
     </>
   );
