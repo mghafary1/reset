@@ -357,3 +357,19 @@ button.tag.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .mkcolors .sw.on{outline:3px solid #fff;outline-offset:2px}
 .mkcolors .thick{background:none;border:1px solid rgba(255,255,255,.25);color:#eee;min-height:36px;padding:4px 12px;display:flex;gap:8px;align-items:center;font-size:13px}
 .mkcolors .thick span{display:block;width:22px;background:#eee;border-radius:3px}
+
+/* notes sections */
+.nsearch{margin-bottom:16px}
+.sections{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.section{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:20px;box-shadow:var(--shadow);color:var(--ink);font-weight:400;min-height:220px;transition:transform .15s}
+.section:hover{transform:translateY(-3px)}
+.section h2{font-size:26px;margin:0;color:var(--c)}
+.section p{margin:0}
+.section ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;flex:1}
+.section li{font-weight:600;padding-left:16px;position:relative;font-size:15px}
+.section li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.section li.mute::before{display:none}
+.section li.mute{padding-left:0;font-weight:500}
+.scount{font-family:Literata,Georgia,serif;font-size:26px;font-weight:800;color:var(--c)}
+.sopen{font-weight:700;color:var(--c);font-size:14px}
+.notecard .pin{margin-bottom:-4px}

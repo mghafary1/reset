@@ -10,18 +10,16 @@ import MarkupEditor from "../ui/MarkupEditor.jsx";
 const shown = (n, p) => (n.marks && n.marks[p] && n.marks[p].path) || p;
 const markPaths = (n, keep = []) => Object.entries(n.marks || {}).filter(([p]) => !keep.includes(p)).map(([, m]) => m.path);
 
-// Categories. Add or rename here: [id, label, colour]
+// Sections. Add or rename here: [id, label, colour, short line]
 export const CATS = [
-  ["trading", "Trading", "var(--forest)"],
-  ["life", "Life", "var(--ember)"],
-  ["faith", "Faith", "var(--teal)"],
-  ["health", "Health & gym", "var(--rose)"],
-  ["work", "Work & jobs", "var(--blue)"],
-  ["reading", "Reading", "var(--plum)"],
-  ["ideas", "Ideas", "var(--ochre)"],
-  ["other", "Other", "var(--mute)"]
+  ["trading", "Trading", "var(--forest)", "Concepts, setups, rules, chart examples"],
+  ["life", "Life", "var(--ember)", "Faith, health, habits, people, the reset"],
+  ["general", "General", "var(--blue)", "Everything else: ideas, work, reading"]
 ];
-const catOf = (id) => CATS.find((c) => c[0] === id) || CATS[CATS.length - 1];
+// Older notes used more categories; they land in one of the three.
+const OLD = { faith: "life", health: "life", work: "general", reading: "general", ideas: "general", other: "general" };
+const secOf = (c) => (CATS.some((x) => x[0] === c) ? c : OLD[c] || "general");
+const catOf = (id) => CATS.find((c) => c[0] === secOf(id));
 const tagsOf = (n) => String(n.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
 
 /* ---------- turning raw text into tidy bullets ----------
@@ -109,7 +107,8 @@ function Editor({ id, note, onDone }) {
   return (
     <form className="card noteedit" onSubmit={save} onPaste={(e) => { const fs = [...(e.clipboardData && e.clipboardData.files || [])]; if (fs.length) { e.preventDefault(); add(fs); } }}>
       <input className="ntitle" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Title" aria-label="Title" />
-      <div className="catpick">{CATS.map(([cid, l, c]) => <button type="button" key={cid} className={f.cat === cid ? "on" : ""} style={{ "--c": c }} onClick={() => setF({ ...f, cat: cid })}>{l}</button>)}</div>
+      <div className="row" style={{ marginTop: 8, gap: 8 }}><span className="mute" style={{ fontSize: 13, fontWeight: 700 }}>Section</span>
+        <select className="sel-sm" value={secOf(f.cat)} onChange={(e) => setF({ ...f, cat: e.target.value })} aria-label="Section">{CATS.map(([cid, l]) => <option key={cid} value={cid}>{l}</option>)}</select></div>
       <input value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} placeholder="Tags, separated by commas (FVG, liquidity, NY session)" aria-label="Tags" style={{ marginTop: 10 }} />
       <textarea className="nbody" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} aria-label="Note"
         placeholder={"Write it however it comes. Each line becomes a bullet.\n\n# Heading\nTerm: what it means\n  an indented line becomes a sub-point\n> a key point to remember"} />
@@ -146,7 +145,7 @@ function NoteView({ id, n, onBack, onEdit }) {
   };
   return (
     <>
-      <div className="row sp" style={{ marginBottom: 12 }}><button className="ghost" onClick={onBack}>‹ All notes</button>
+      <div className="row sp" style={{ marginBottom: 12 }}><button className="ghost" onClick={onBack}>‹ {catOf(n.cat)[1]}</button>
         <div className="row" style={{ gap: 6 }}>
           <button onClick={() => update("notes", id, (x) => { x.pinned = !x.pinned; })}>{n.pinned ? "Unpin" : "Pin"}</button>
           <button onClick={copy}>Copy for Claude</button>
@@ -172,46 +171,84 @@ function NoteView({ id, n, onBack, onEdit }) {
 }
 
 /* ---------- the page ---------- */
+function Card1({ id, n, onOpen }) {
+  const c = catOf(n.cat)[2];
+  return (
+    <button className="notecard" style={{ "--c": c }} onClick={() => onOpen(id)}>
+      {n.pinned && <div className="pin">Pinned</div>}
+      <h3>{n.title || "Untitled"}</h3>
+      <Bullets body={n.body} limit={4} />
+      {(n.images || []).length > 0 && <div className="nthumbs">{n.images.slice(0, 3).map((p) => <Img key={p} path={shown(n, p)} />)}{n.images.length > 3 && <span>+{n.images.length - 3}</span>}</div>}
+      <div className="row sp" style={{ marginTop: 8 }}><span className="row" style={{ gap: 4 }}>{tagsOf(n).slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}</span><span className="mute" style={{ fontSize: 12 }}>{n.edited ? nice(n.edited) : ""}</span></div>
+    </button>
+  );
+}
+const sortNotes = (a, b) => (b[1].pinned ? 1 : 0) - (a[1].pinned ? 1 : 0) || (b[1].upd || 0) - (a[1].upd || 0);
+
 export default function Notes() {
   const { S } = useStore();
-  const [mode, setMode] = useState({ v: "list" }); // list | view | edit
-  const [cat, setCat] = useState("all"); const [q, setQ] = useState(""); const [tag, setTag] = useState("");
+  const [mode, setMode] = useState({ v: "home" }); // home | section | view | edit
+  const [q, setQ] = useState(""); const [tag, setTag] = useState("");
   const all = live(S, "notes");
-  const counts = useMemo(() => Object.fromEntries(CATS.map(([c]) => [c, all.filter(([, n]) => n.cat === c).length])), [S.notes]);
-  const tags = useMemo(() => [...new Set(all.filter(([, n]) => cat === "all" || n.cat === cat).flatMap(([, n]) => tagsOf(n)))].sort(), [S.notes, cat]);
   const ql = q.trim().toLowerCase();
-  const list = all
-    .filter(([, n]) => (cat === "all" || n.cat === cat) && (!tag || tagsOf(n).includes(tag)) && (!ql || `${n.title} ${n.body} ${n.tags}`.toLowerCase().includes(ql)))
-    .sort((a, b) => (b[1].pinned ? 1 : 0) - (a[1].pinned ? 1 : 0) || (b[1].upd || 0) - (a[1].upd || 0));
+  const match = (n) => !ql || `${n.title} ${n.body} ${n.tags}`.toLowerCase().includes(ql);
+  const goSection = (cat) => { setQ(""); setTag(""); setMode({ v: "section", cat }); window.scrollTo(0, 0); };
+  const open = (id) => { setMode({ v: "view", id }); window.scrollTo(0, 0); };
 
-  if (mode.v === "edit") return (<><PageHead hand={mode.id ? "Edit note" : "Write it however it comes"} title={mode.id ? "Edit" : "New note"} /><Editor id={mode.id} note={mode.id ? S.notes[mode.id] : { cat: cat === "all" ? "trading" : cat }} onDone={(k) => setMode(k ? { v: "view", id: k } : { v: "list" })} /></>);
-  if (mode.v === "view" && S.notes[mode.id] && !S.notes[mode.id].del) return <NoteView id={mode.id} n={S.notes[mode.id]} onBack={() => setMode({ v: "list" })} onEdit={() => setMode({ v: "edit", id: mode.id })} />;
+  if (mode.v === "edit") {
+    const sec = mode.id ? secOf(S.notes[mode.id].cat) : mode.cat;
+    return (<><PageHead hand={catOf(sec)[1]} title={mode.id ? "Edit note" : "New note"} />
+      <Editor id={mode.id} note={mode.id ? S.notes[mode.id] : { cat: sec }} onDone={(k) => (k ? open(k) : goSection(sec))} /></>);
+  }
+  if (mode.v === "view" && S.notes[mode.id] && !S.notes[mode.id].del) {
+    const sec = secOf(S.notes[mode.id].cat);
+    return <NoteView id={mode.id} n={S.notes[mode.id]} onBack={() => goSection(sec)} onEdit={() => setMode({ v: "edit", id: mode.id })} />;
+  }
 
+  /* one section */
+  if (mode.v === "section") {
+    const [cid, label, col, line] = catOf(mode.cat);
+    const inSec = all.filter(([, n]) => secOf(n.cat) === cid);
+    const tags = [...new Set(inSec.flatMap(([, n]) => tagsOf(n)))].sort();
+    const list = inSec.filter(([, n]) => match(n) && (!tag || tagsOf(n).includes(tag))).sort(sortNotes);
+    return (
+      <>
+        <button className="ghost" onClick={() => { setQ(""); setMode({ v: "home" }); }}>‹ Notes</button>
+        <PageHead hand={line} title={label}><button className="btn" onClick={() => setMode({ v: "edit", cat: cid })}><Icon name="plus" size={18} /> New note</button></PageHead>
+        {inSec.length > 0 && (
+          <div className="card notebar" style={{ "--c": col }}>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${label.toLowerCase()} notes`} aria-label="Search" type="search" />
+            {tags.length > 0 && <div className="tagfilter">{tags.map((t) => <button key={t} className={`tag ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? "" : t)}>{t}</button>)}</div>}
+          </div>
+        )}
+        {list.length ? <div className="notegrid">{list.map(([id, n]) => <Card1 key={id} id={id} n={n} onOpen={open} />)}</div>
+          : <div className="card"><Empty>{inSec.length ? "Nothing matches. Try another search or tag." : `No ${label.toLowerCase()} notes yet. Tap New note and write it however it comes.`}</Empty></div>}
+      </>
+    );
+  }
+
+  /* home: the three sections */
+  const results = ql ? all.filter(([, n]) => match(n)).sort(sortNotes) : [];
   return (
     <>
-      <PageHead hand="Messy in, tidy out" title="Notes"><button className="btn" onClick={() => setMode({ v: "edit" })}><Icon name="plus" size={18} /> New note</button></PageHead>
-      <div className="card notebar">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes" aria-label="Search notes" type="search" />
-        <div className="catfilter">
-          <button className={cat === "all" ? "on" : ""} style={{ "--c": "var(--ink)" }} onClick={() => { setCat("all"); setTag(""); }}>All <span>{all.length}</span></button>
-          {CATS.filter(([c]) => counts[c] || c === "trading").map(([c, l, col]) => <button key={c} className={cat === c ? "on" : ""} style={{ "--c": col }} onClick={() => { setCat(c); setTag(""); }}>{l} <span>{counts[c]}</span></button>)}
-        </div>
-        {tags.length > 0 && <div className="tagfilter">{tags.map((t) => <button key={t} className={`tag ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? "" : t)}>{t}</button>)}</div>}
-      </div>
-      {list.length ? (
-        <div className="notegrid">
-          {list.map(([id, n]) => { const [, l, c] = catOf(n.cat); return (
-            <button key={id} className="notecard" style={{ "--c": c }} onClick={() => setMode({ v: "view", id })}>
-              <div className="row sp" style={{ gap: 6 }}><span className="row" style={{ gap: 6 }}><span className="catdot" />{l}</span>{n.pinned && <span className="pin">Pinned</span>}</div>
-              <h3>{n.title || "Untitled"}</h3>
-              <Bullets body={n.body} limit={4} />
-              {(n.images || []).length > 0 && <div className="nthumbs">{n.images.slice(0, 3).map((p) => <Img key={p} path={shown(n, p)} />)}{n.images.length > 3 && <span>+{n.images.length - 3}</span>}</div>}
-              <div className="row sp" style={{ marginTop: 8 }}><span className="row" style={{ gap: 4 }}>{tagsOf(n).slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}</span><span className="mute" style={{ fontSize: 12 }}>{n.edited ? nice(n.edited) : ""}</span></div>
-            </button>
-          ); })}
-        </div>
+      <PageHead hand="Messy in, tidy out" title="Notes" />
+      <input className="nsearch" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all notes" aria-label="Search all notes" type="search" />
+      {ql ? (
+        results.length ? <div className="notegrid">{results.map(([id, n]) => <Card1 key={id} id={id} n={n} onOpen={open} />)}</div> : <div className="card"><Empty>Nothing matches.</Empty></div>
       ) : (
-        <div className="card"><Empty>{all.length ? "Nothing matches. Try another search or category." : "No notes yet. Tap New note and write it however it comes. Each line turns into a tidy bullet."}</Empty></div>
+        <div className="sections">
+          {CATS.map(([cid, label, col, line]) => {
+            const inSec = all.filter(([, n]) => secOf(n.cat) === cid).sort((a, b) => (b[1].upd || 0) - (a[1].upd || 0));
+            return (
+              <button key={cid} className="section" style={{ "--c": col }} onClick={() => goSection(cid)}>
+                <div className="row sp"><h2>{label}</h2><span className="scount">{inSec.length}</span></div>
+                <p className="mute">{line}</p>
+                <ul>{inSec.slice(0, 3).map(([id, n]) => <li key={id}>{n.title || "Untitled"}</li>)}{!inSec.length && <li className="mute">Empty. Tap to add the first note.</li>}</ul>
+                <span className="sopen">Open ›</span>
+              </button>
+            );
+          })}
+        </div>
       )}
     </>
   );
