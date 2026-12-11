@@ -25,6 +25,9 @@ export default function Reader({ id, onClose }) {
   const [toc, setToc] = useState([]); const [chapter, setChapter] = useState("");
   const [pct, setPct] = useState(b.pct || 0); const [panel, setPanel] = useState(""); const [err, setErr] = useState("");
   const [locsReady, setLocsReady] = useState(false);
+  const touch = useRef(null);
+  const turn = (d) => { const r = rend.current; if (!r) return; setPanel(""); d > 0 ? r.next() : r.prev(); };
+  const tap = (x, el) => { const box = el.getBoundingClientRect(); const f = (x - box.left) / box.width; if (f < 0.35) turn(-1); else if (f > 0.65) turn(1); else setPanel(""); };
 
   // open the book
   useEffect(() => {
@@ -32,12 +35,14 @@ export default function Reader({ id, onClose }) {
     const book = ePub(url); bookRef.current = book;
     const r = book.renderTo(host.current, { width: "100%", height: "100%", flow: "paginated", spread: "none", allowScriptedContent: false });
     rend.current = r;
-    Object.entries(THEMES).forEach(([k, t]) => r.themes.register(k, { body: { background: t.bg + " !important", color: t.ink + " !important" }, "a": { color: "inherit !important" }, "p": { "line-height": "1.65 !important" } }));
+    r.themes.default({ "p": { "line-height": "1.65 !important" }, "a": { color: "inherit !important" } });
     // Standard Ebooks hide some headings at left:-999em, which breaks paging. Hide them in place instead.
     r.hooks.content.register((c) => c.addStylesheetRules({ "section.epub-type-contains-word-titlepage h1, section.epub-type-contains-word-titlepage p, section.epub-type-contains-word-colophon h2, section.epub-type-contains-word-imprint h2": { position: "absolute !important", left: "0 !important", top: "0 !important", width: "1px !important", height: "1px !important", overflow: "hidden !important", clip: "rect(0 0 0 0) !important" }, "img": { "max-width": "100% !important", "max-height": "92vh !important" } }));
     r.hooks.content.register((c) => c.addStylesheet("https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Figtree:wght@400;600&display=swap"));
     applyPrefs(r, prefs);
-    r.display(b.cfi || undefined).catch(() => setErr("Couldn't open this book."));
+    // First open: skip the title page and imprint, start at the text itself.
+    const start = b.cfi ? Promise.resolve(b.cfi) : book.loaded.navigation.then((nav) => { const lm = (nav.landmarks || []).find((l) => String(l.type || "").includes("bodymatter")); return lm ? lm.href : undefined; }).catch(() => undefined);
+    start.then((at) => r.display(at)).catch(() => setErr("Couldn't open this book."));
 
     book.loaded.navigation.then((nav) => setToc(flatten(nav.toc))).catch(() => {});
     // Locations (for % and pages). Cached in the browser because they take a few seconds to build.
@@ -63,11 +68,6 @@ export default function Reader({ id, onClose }) {
     }
     r.on("relocated", onMove);
 
-    // swipe and tap inside the page
-    let sx = 0, sy = 0;
-    r.on("touchstart", (e) => { sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY; });
-    r.on("touchend", (e) => { const dx = e.changedTouches[0].screenX - sx, dy = e.changedTouches[0].screenY - sy; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? r.next() : r.prev(); });
-    r.on("click", (e) => { const w = e.view ? e.view.innerWidth : 0; if (!w || (e.target && e.target.closest && e.target.closest("a"))) return; const x = e.clientX % w; if (x < w * 0.25) r.prev(); else if (x > w * 0.75) r.next(); else setPanel((p) => (p ? "" : "bar")); });
     r.on("keyup", key);
     window.addEventListener("keyup", key);
     function key(e) { if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); if (e.key === "Escape") onClose(); }
@@ -101,21 +101,36 @@ export default function Reader({ id, onClose }) {
         </div>
       )}
       <div className="rpage">
-        <button className="rnav prev" onClick={() => rend.current && rend.current.prev()} aria-label="Previous page">‹</button>
+        <button className="rnav prev" onClick={() => turn(-1)} aria-label="Previous page">‹</button>
         <div className="rhost" ref={host} />
-        <button className="rnav next" onClick={() => rend.current && rend.current.next()} aria-label="Next page">›</button>
+        {/* Touch layer over the page: swipe or tap the edges to turn. Works the same on every phone. */}
+        <div className="rtouch"
+          onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }}
+          onTouchEnd={(e) => {
+            const s0 = touch.current; if (!s0) return; const t1 = e.changedTouches[0]; const dx = t1.clientX - s0.x, dy = t1.clientY - s0.y;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); dx < 0 ? turn(1) : turn(-1); }
+            else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { e.preventDefault(); tap(t1.clientX, e.currentTarget); }
+            touch.current = null;
+          }}
+          onClick={(e) => tap(e.clientX, e.currentTarget)} />
+        <button className="rnav next" onClick={() => turn(1)} aria-label="Next page">›</button>
         {err && <p className="rerr">{err}</p>}
       </div>
       <footer className="rfoot">
+        <button className="rbtn rpn" onClick={() => turn(-1)} aria-label="Previous page">‹</button>
         <div className="rbar"><i style={{ width: (pct * 100).toFixed(1) + "%" }} /></div>
-        <span>{locsReady ? `${Math.round(pct * 100)}%` : "Measuring the book…"}</span>
+        <span>{locsReady ? `${Math.round(pct * 100)}%` : "Measuring…"}</span>
+        <button className="rbtn rpn" onClick={() => turn(1)} aria-label="Next page">›</button>
       </footer>
     </div>
   );
 }
 
 function applyPrefs(r, p) {
-  r.themes.select(p.theme);
+  // Overrides replace the old value, so switching never leaves the previous style behind.
+  const t = THEMES[p.theme];
+  r.themes.override("background", t.bg, true);
+  r.themes.override("color", t.ink, true);
   r.themes.fontSize(p.size + "%");
   r.themes.override("font-family", FONTS[p.font][0], true);
 }
