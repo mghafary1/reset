@@ -5,7 +5,8 @@ import { todayK, dayNum, nice, key, add } from "../lib/dates.js";
 import { QUOTES } from "../lib/content.js";
 import { usePrayerTimes, nextPrayer, ampm, leftText } from "../lib/prayer.js";
 import { Card, MonthDots, Top3, Minimums, Prayers, Tally } from "../ui/ui.jsx";
-import { coverOf } from "./reading.jsx";
+import { Cover, lastBook, openBook } from "./reading.jsx";
+import { bookFile } from "../lib/content.js";
 
 /** Re-render every minute (for the prayer countdown). */
 function useMinute() { const [, set] = useState(0); useEffect(() => { const t = setInterval(() => set((x) => x + 1), 30000); return () => clearInterval(t); }, []); }
@@ -72,13 +73,23 @@ export default function Home({ go }) {
         </Card>
 
         <Card title="Reading now" span={12} right={<a className="ghost" href="#read">The shelf ›</a>}>
-          <div className="row" style={{ alignItems: "stretch", gap: 14 }}>
-            {reading.length ? reading.slice(0, 4).map(([id, b]) => (
-              <div key={id} className="row" style={{ gap: 12, alignItems: "center", minWidth: 220, flex: 1 }}>
-                <div className="cover" style={{ "--bc": coverOf(b.title), width: 74, padding: "8px 6px 6px 12px" }}><h3 style={{ fontSize: 11, marginTop: 6 }}>{b.title}</h3></div>
-                <div><b>{b.title}</b><div className="mute">{b.author}</div>{b.note && <div className="hand" style={{ color: "var(--ember)", fontSize: 19 }}>{b.note}</div>}</div>
-              </div>
-            )) : <p className="mute" style={{ margin: 0 }}>No book open. Pick one from the shelf.</p>}
+          <div className="nowreading">
+            {(() => {
+              const last = lastBook(S);
+              const list = last ? [last, ...reading.filter(([id]) => id !== last[0])] : reading;
+              return list.length ? list.slice(0, 3).map(([id, b]) => (
+                <div key={id} className="nowbook">
+                  <Cover id={id} b={b} small />
+                  <div>
+                    <b>{b.title}</b><div className="mute">{b.author}</div>
+                    {b.pct > 0 && <div className="bprog" style={{ margin: "8px 0 2px" }}><i style={{ width: (b.pct * 100).toFixed(1) + "%" }} /></div>}
+                    {bookFile(id)
+                      ? <button className="btn" style={{ marginTop: 10 }} onClick={() => { openBook(id); go("read"); }}>{b.pct > 0 ? `Continue · ${Math.round(b.pct * 100)}%` : "Start reading"}</button>
+                      : b.note && <div className="hand" style={{ color: "var(--ember)", fontSize: 19 }}>{b.note}</div>}
+                  </div>
+                </div>
+              )) : <p className="mute" style={{ margin: 0 }}>No book open. Pick one from the shelf.</p>;
+            })()}
           </div>
         </Card>
       </div>

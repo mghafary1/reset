@@ -12,7 +12,7 @@ export const COLLECTIONS = ["days", "books", "trades", "jobs", "gym", "meals", "
 
 function blank() {
   const S = {}; COLLECTIONS.forEach((c) => (S[c] = {}));
-  BOOKS.forEach(([title, author, status, note], i) => (S.books["b" + pad(i + 1)] = { title, author, status, note: note || "", upd: 1 }));
+  BOOKS.forEach(({ id, upd, ...b }) => (S.books[id] = { note: "", ...b, upd: upd || 1 }));
   return S;
 }
 export function merge(a, b) {
