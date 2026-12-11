@@ -8,7 +8,7 @@ import { BOOKS } from "./content.js";
 import { add, todayK, dayNum, pad } from "./dates.js";
 
 // To add a module with its own data, add its collection name here.
-export const COLLECTIONS = ["days", "books", "trades", "jobs", "gym", "meals", "grocery", "settings"];
+export const COLLECTIONS = ["days", "books", "trades", "jobs", "gym", "meals", "grocery", "notes", "settings"];
 
 function blank() {
   const S = {}; COLLECTIONS.forEach((c) => (S[c] = {}));
@@ -110,3 +110,39 @@ export const auth = {
   });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && meta.user) pull(); });
 })();
+
+/* ---------- image storage (Supabase Storage, private bucket "notes") ---------- */
+// Files go under <user id>/..., and only that user can read or write them (see setup.sql).
+const BUCKET = "notes";
+const urlCache = new Map();
+
+/** Shrink big photos before upload. Small screenshots are kept as they are. */
+async function shrink(file) {
+  if (!/^image\//.test(file.type) || file.size < 600 * 1024) return file;
+  try {
+    const bmp = await createImageBitmap(file); const max = 2000; const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.88));
+    return blob && blob.size < file.size ? blob : file;
+  } catch (e) { return file; }
+}
+export const images = {
+  get ready() { return !!(client && meta.user); },
+  async upload(file) {
+    if (!client || !meta.user) throw new Error("Sign in to add pictures.");
+    const f = await shrink(file); const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : f.type === "image/gif" ? "gif" : "jpg";
+    const path = `${meta.user.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await client.storage.from(BUCKET).upload(path, f, { contentType: f.type || "image/jpeg", upsert: false });
+    if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Picture storage isn't set up yet." : error.message);
+    return path;
+  },
+  async url(path) {
+    const c = urlCache.get(path); if (c && c.exp > Date.now()) return c.url;
+    if (!client) return "";
+    const { data, error } = await client.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 6);
+    if (error || !data) return "";
+    urlCache.set(path, { url: data.signedUrl, exp: Date.now() + 60 * 60 * 5 * 1000 }); return data.signedUrl;
+  },
+  remove(paths) { if (client && meta.user && paths.length) client.storage.from(BUCKET).remove(paths).catch(() => {}); }
+};

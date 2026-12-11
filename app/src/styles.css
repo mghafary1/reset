@@ -275,3 +275,55 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
 .reader.scrollmode .rpage{grid-template-columns:minmax(0,1fr)}
 .reader.scrollmode .rhost{padding:0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ver{font-size:12px;color:var(--mute);margin-top:10px}
+
+/* ---------- notes ---------- */
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.notebar{margin-bottom:16px;display:grid;gap:12px}
+.catfilter,.catpick,.tagfilter{display:flex;gap:6px;flex-wrap:wrap}
+.catfilter button,.catpick button{min-height:38px;padding:6px 13px;border-radius:99px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.catfilter button span{color:var(--mute);font-weight:600}
+.catfilter button.on,.catpick button.on{background:var(--c);border-color:var(--c);color:var(--card)}
+.catfilter button.on span{color:inherit;opacity:.8}
+.catpick{margin-top:12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--fill);color:var(--mute);border:1px solid var(--line)}
+button.tag{min-height:30px;cursor:pointer}
+button.tag.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.notegrid{columns:3 300px;column-gap:16px}
+.notecard{break-inside:avoid;display:block;width:100%;text-align:left;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);font-weight:400;color:var(--ink);transition:transform .15s}
+.notecard:hover{transform:translateY(-2px)}
+.notecard h3{font-size:18px;margin:8px 0 8px}
+.notecard .row{font-size:13px;font-weight:700;color:var(--c)}
+.catdot{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.pin{font-size:11px;font-weight:700;color:var(--ember)}
+.bul{display:grid;gap:6px;font-size:16px;line-height:1.5}
+.notecard .bul{font-size:14.5px;gap:4px}
+.bul h4{font-family:Literata,Georgia,serif;font-size:17px;margin:10px 0 2px;color:var(--c,var(--ink))}
+.bul h4:first-child{margin-top:0}
+.bi{position:relative;padding-left:18px}
+.bi::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--c,var(--forest))}
+.bi.sub{margin-left:20px;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.bi.sub::before{background:none;border:1.5px solid var(--c,var(--forest));width:5px;height:5px}
+.bi b{font-weight:700}
+.keypt{background:color-mix(in srgb,var(--c,var(--ochre)) 12%,var(--card));border-left:3px solid var(--c,var(--ochre));padding:8px 12px;border-radius:0 10px 10px 0;font-weight:600}
+.more{font-size:13px;margin-top:2px}
+.nthumbs{display:flex;gap:6px;margin-top:10px;align-items:center}
+.nthumbs img,.nthumbs .imgph{width:72px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.nthumbs span{font-size:13px;color:var(--mute);font-weight:700}
+.imgph{background:var(--fill)}
+.noteview{max-width:860px}
+.noteview>.row{font-weight:700;color:var(--c);font-size:14px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:18px}
+.gimg{width:100%;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;display:block;background:var(--fill);min-height:120px;object-fit:cover}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(10,12,10,.88);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+.lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+.lbclose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;color:#fff;border-color:rgba(255,255,255,.4)}
+.noteedit{max-width:860px}
+.ntitle{font-family:Literata,Georgia,serif;font-size:24px;font-weight:700;border:0;background:none;padding:4px 0;min-height:44px}
+.ntitle:focus{box-shadow:none}
+.nbody{min-height:260px;margin-top:10px;font-size:16px;line-height:1.6}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumb{position:relative}
+.thumb img,.thumb .imgph{width:110px;height:80px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.thumb button{position:absolute;top:4px;right:4px;min-height:26px;width:26px;padding:0;border-radius:50%;font-size:12px}
+.preview{margin-top:14px;padding:14px;border:1px dashed var(--line);border-radius:14px;--c:var(--forest)}
+@media(max-width:600px){.notegrid{columns:1}}

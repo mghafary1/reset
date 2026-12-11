@@ -7,6 +7,7 @@ import Home from "./home.jsx";
 import Today from "./today.jsx";
 import Tonight from "./tonight.jsx";
 import Journal from "./journal.jsx";
+import Notes from "./notes.jsx";
 import Reading from "./reading.jsx";
 import Gym from "./gym.jsx";
 import Meals from "./meals.jsx";
@@ -22,6 +23,7 @@ export const MODULES = [
   { id: "today", label: "Today", icon: "today", group: "Daily", tab: true, Page: Today },
   { id: "tonight", label: "Tonight", icon: "tonight", group: "Daily", tab: true, Page: Tonight },
   { id: "journal", label: "Journal", icon: "journal", group: "Daily", Page: Journal },
+  { id: "notes", label: "Notes", icon: "notes", group: "Daily", Page: Notes },
   { id: "read", label: "Reading", icon: "read", group: "Life", tab: true, Page: Reading },
   { id: "gym", label: "Gym", icon: "gym", group: "Life", Page: Gym },
   { id: "meals", label: "Meals", icon: "meals", group: "Life", Page: Meals },
