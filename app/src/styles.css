@@ -480,14 +480,10 @@ button.tag.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .tedit input:not([type=date]){font-size:16px;background:var(--card)}
 
 /* ---------- calmer home ---------- */
-@media(min-width:900px){.main{margin:0;max-width:1240px}}
-.hero{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:28px}
-@media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr)}}
 .herol{display:flex;flex-direction:column}
 .daybig{line-height:1;font-size:clamp(56px,8vw,80px)}
 .dsub{font-weight:700;font-size:15px;margin-top:6px}
 .hero .score{margin-top:12px}
-.hero .month{max-width:520px}
 .note q{margin-top:0}
 .evening{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--plum) 9%,var(--card));border-color:color-mix(in srgb,var(--plum) 30%,transparent)}
 .evening .btn{white-space:nowrap}
@@ -507,4 +503,3 @@ button.tag.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .prow.now .pt{color:var(--teal);font-weight:700}
 .prow.on .pn{color:var(--mute)}
 .readnow .nowreading{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-@media(max-width:620px){.herol{flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}.hero .score{margin:0 0 0 auto}.dsub{margin:0}}

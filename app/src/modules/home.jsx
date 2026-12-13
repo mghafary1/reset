@@ -62,30 +62,35 @@ export default function Home({ go }) {
       <div className="grid">
         <section className="card hero s8">
           {got >= TOTAL && <div className="kept-stamp">KEPT</div>}
-          <div className="herol">
+          <div>
             <div className="daybig">{n < 1 ? "Day 1" : n > DAYS ? "Done" : `Day ${n}`}</div>
-            <div className="mute dsub">{n < 1 ? `starts ${nice(key(START))}` : n > DAYS ? "30 days complete" : "of 30"}</div>
-            <div className="score"><b>{got}/{TOTAL}</b><span className="mute">today</span></div>
+            <div className="mute dsub">{n < 1 ? `starts tomorrow, ${nice(key(START))}` : n > DAYS ? "30 days complete" : "of 30 · Dec 12 to Jan 10"}</div>
+            <div className="score"><b>{got}/{TOTAL}</b><span className="mute">minimums today</span></div>
           </div>
-          <MonthDots onPick={(k) => go("today", k)} />
+          <div><MonthDots onPick={(k) => go("today", k)} /><div className="mute" style={{ marginTop: 10 }}>Filled dots are kept days. Tap one to open it.</div></div>
         </section>
-        <section className="card note s4"><q>{q[0]}</q><div className="who">{q[1]}</div></section>
+        <section className="card note s4"><div className="mute">Today's line</div><q>{q[0]}</q><div className="who">{q[1]}</div></section>
 
-        {h >= 17 && <a className="card s12 evening" href="#tonight"><span><b>Close the day.</b> Three questions and tomorrow's Top 3.</span><span className="btn">Tonight ›</span></a>}
-
-        <Card title="Today" span={7}>
-          <Top3 k={t} />
-          <div className="divider" />
-          <Minimums k={t} />
-        </Card>
         <div className="s5 stackcol">
+          <Card title="Top 3 today"><Top3 k={t} /></Card>
           <PrayerCard />
-          <Card title="To-do" right={<a className="ghost" href="#todo">All {todos.length} ›</a>}>
-            {todoNow.length ? <>{todoNow.slice(0, 5).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />)}{todoNow.length > 5 && <a className="ghost" href="#todo">+ {todoNow.length - 5} more</a>}</> : <p className="mute" style={{ margin: 0 }}>Nothing on the list. <a href="#todo">Add something</a></p>}
-          </Card>
         </div>
+        <Card title="Minimums" span={7}><Minimums k={t} /></Card>
 
-        <Card title="Reading now" span={12} className="readnow" right={<a className="ghost" href="#read">The shelf ›</a>}>
+        <Card title="To-do" span={6} right={<a className="ghost" href="#todo">All {todos.length} ›</a>}>
+          {todoNow.length ? <>{todoNow.slice(0, 7).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />)}{todoNow.length > 7 && <a className="ghost" href="#todo">+ {todoNow.length - 7} more</a>}</> : <p className="mute" style={{ margin: 0 }}>Nothing on the list. <a href="#todo">Add something</a></p>}
+        </Card>
+        <Card title="Streaks" span={6}><Streaks /></Card>
+        <Card title={h >= 17 ? "Close the day" : "At a glance"} span={12}>
+          {h >= 17 ? <div className="row" style={{ marginBottom: 14 }}><p className="mute" style={{ margin: 0, flex: 1 }}>Three questions and tomorrow's top 3. Five minutes.</p><a className="btn" href="#tonight">Open tonight's page</a></div> : null}
+          <div className="mini glance">
+            <a href="#gym"><b className="serif">{weekGym}</b><span>gym sessions, last 7 days</span></a>
+            <a href="#shopping"><b className="serif">{shop.length}</b><span>{shop.length === 1 ? "thing" : "things"} to buy</span></a>
+            <a href="#jobs"><b className="serif">{live(S, "jobs").filter(([, j]) => j.status !== "Saved").length}</b><span>job applications sent</span></a>
+          </div>
+        </Card>
+
+        <Card title="Reading now" span={12} right={<a className="ghost" href="#read">The shelf ›</a>}>
           <div className="nowreading">
             {(() => {
               const last = lastBook(S);

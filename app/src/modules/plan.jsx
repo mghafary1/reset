@@ -1,6 +1,5 @@
 import { useStore, streak, kept } from "../lib/store.js";
 import { Card, PageHead, Stats } from "../ui/ui.jsx";
-import { Streaks } from "./home.jsx";
 
 export default function Plan() {
   const { S } = useStore();
@@ -10,7 +9,6 @@ export default function Plan() {
       <PageHead hand="A direction, not a schedule" title="The plan" />
       <div className="grid">
         <Card span={12}><Stats items={[[kept(S), "Days kept"], [streak((k) => !!(S.days[k] && S.days[k].checks && S.days[k].checks.clean)), "Clean streak"], ["$" + Math.round(saved), "Saved on delivery"]]} /></Card>
-        <Card title="Streaks" span={12}><Streaks /></Card>
         <Card title="Dec 12 to Jan 10" span={7} className="plan">
           <ul>
             <li><b>Base first.</b> Sleep is protected, prayers on time, stay clean, cook.</li>
