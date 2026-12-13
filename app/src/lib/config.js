@@ -1,5 +1,5 @@
 // Shown in Settings so you can tell which version your device is running.
-export const VERSION = "1.8 · Dec 11";
+export const VERSION = "1.9 · Dec 12";
 
 // App-wide settings you might want to change.
 

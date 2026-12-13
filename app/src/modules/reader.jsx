@@ -1,10 +1,15 @@
-// Full-screen EPUB reader (epub.js). Remembers your place per book and syncs it,
-// and counts what you read toward today's pages.
+// Full-screen EPUB reader (epub.js).
+// Your place is saved only when you tap the bookmark, and only bookmarked progress counts as pages read.
+// "Pages" are about one printed page of text each (CHARS_PER_LOC), so the numbers stay the same at any font size.
 import { useEffect, useRef, useState } from "react";
 import ePub from "epubjs";
 import { useStore, update, updateDay, getS, images } from "../lib/store.js";
 import { bookFile } from "../lib/content.js";
 import { todayK } from "../lib/dates.js";
+import { toast } from "../ui/ui.jsx";
+
+// A bookmark more than this many pages ahead of the last one (a chapter jump) isn't counted as read.
+const MAX_COUNT = 80;
 
 const PREFS = "reset-reader-prefs";
 const THEMES = {
@@ -26,8 +31,11 @@ export default function Reader({ id, onClose }) {
   const host = useRef(null), rend = useRef(null), bookRef = useRef(null), ready = useRef(false);
   const [prefs, setPrefs] = useState(loadPrefs);
   const [toc, setToc] = useState([]); const [chapter, setChapter] = useState("");
-  const [pct, setPct] = useState(b.pct || 0); const [panel, setPanel] = useState(""); const [err, setErr] = useState("");
+  const [panel, setPanel] = useState(""); const [err, setErr] = useState("");
   const [locsReady, setLocsReady] = useState(false);
+  const [at, setAt] = useState(null); const [total, setTotal] = useState(0); const [seenAt, setSeenAt] = useState(null);
+  const cfiNow = useRef(null), openLoc = useRef(null);
+  const bmLoc = b.bmLoc ?? null;
   const touch = useRef(null);
   const turn = (d) => { const r = rend.current; if (!r) return; setPanel(""); d > 0 ? r.next() : r.prev(); };
   const tap = (x, el) => { const box = el.getBoundingClientRect(); const f = (x - box.left) / box.width; if (f < 0.35) turn(-1); else if (f > 0.65) turn(1); else setPanel(""); };
@@ -51,7 +59,8 @@ export default function Reader({ id, onClose }) {
     r.hooks.content.register((c) => c.addStylesheet("https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Figtree:wght@400;600&display=swap"));
     applyPrefs(r, prefs);
     // First open: skip the title page and imprint, start at the text itself.
-    const saved = (getS().books[id] || {}).cfi;
+    const rec = getS().books[id] || {}; const saved = rec.bm || rec.cfi;
+    update("books", id, (x) => { x.last = todayK(); if (x.status === "Up next") x.status = "Reading"; });
     const start = saved ? Promise.resolve(saved) : book.loaded.navigation.then((nav) => { const lm = (nav.landmarks || []).find((l) => String(l.type || "").includes("bodymatter")); return lm ? lm.href : undefined; }).catch(() => undefined);
     start.then((at) => r.display(at)).catch(() => setErr("Couldn't open this book."));
 
@@ -62,7 +71,12 @@ export default function Reader({ id, onClose }) {
       let cached = null; try { cached = localStorage.getItem(lk); } catch (e) {}
       if (cached) { book.locations.load(cached); done(); }
       else book.locations.generate(CHARS_PER_LOC).then(() => { try { localStorage.setItem(lk, book.locations.save()); } catch (e) {} done(); });
-      function done() { ready.current = true; setLocsReady(true); const loc = r.currentLocation(); if (loc && loc.start) onMove(loc); }
+      function done() {
+        ready.current = true; setLocsReady(true); setTotal(book.locations.length());
+        const rec = getS().books[id] || {};
+        if (rec.seen) { const s2 = book.locations.locationFromCfi(rec.seen); if (s2 >= 0) setSeenAt({ loc: s2, cfi: rec.seen }); }
+        const loc = r.currentLocation(); if (loc && loc.start) onMove(loc);
+      }
     });
 
     function onMove(loc) {
@@ -70,22 +84,40 @@ export default function Reader({ id, onClose }) {
       const base = (h) => String(h || "").split("#")[0].split("/").pop();
       const item = nav && nav.toc ? flatten(nav.toc).filter((t) => base(t.href) === base(loc.start.href)).pop() : null;
       if (item) setChapter(item.label.trim());
-      if (!ready.current) { update("books", id, (x) => { x.cfi = cfi; x.last = todayK(); }); return; }
-      const p = book.locations.percentageFromCfi(cfi); const at = book.locations.locationFromCfi(cfi);
-      setPct(p);
-      const cur = getS().books[id] || {}; const gained = Math.max(0, at - (cur.maxLoc ?? at));
-      update("books", id, (x) => { x.cfi = cfi; x.pct = p; x.last = todayK(); x.maxLoc = Math.max(x.maxLoc ?? at, at); if (x.status !== "Finished" && p > 0) x.status = "Reading"; });
-      if (gained > 0 && gained < 40) updateDay(todayK(), (d) => { d.pages = String((Number(d.pages) || 0) + gained); d.checks = { ...(d.checks || {}), read: true }; });
+      cfiNow.current = cfi;
+      if (!ready.current) return;
+      const n = book.locations.locationFromCfi(cfi); setAt(n);
+      if (openLoc.current == null) openLoc.current = n;
+      seenTimer && clearTimeout(seenTimer); seenTimer = setTimeout(() => update("books", id, (x) => { x.seen = cfi; }), 1500);
     }
+    let seenTimer = null;
     r.on("relocated", onMove);
 
     r.on("keyup", key);
     window.addEventListener("keyup", key);
-    function key(e) { if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); if (e.key === "Escape") onClose(); }
-    const ro = new ResizeObserver(() => { try { r.resize(); } catch (e) {} }); ro.observe(host.current);
+    function key(e) { if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); }
+    // Only re-layout when the width changes. On phones the height changes every time the
+    // address bar slides in or out while scrolling, and re-laying out then made the text jump.
+    let lastW = host.current.clientWidth;
+    const ro = new ResizeObserver(() => { const w = host.current && host.current.clientWidth; if (!w || Math.abs(w - lastW) < 2) return; lastW = w; try { r.resize(); } catch (e) {} }); ro.observe(host.current);
     return () => { window.removeEventListener("keyup", key); ro.disconnect(); try { book.destroy(); } catch (e) {} };
     }
   }, [id, prefs.flow]);
+
+  /** Save your place here. Counts the pages since your last bookmark. */
+  const bookmark = () => {
+    if (!locsReady || at == null) return toast("One moment, still measuring the book.");
+    const from = bmLoc ?? openLoc.current ?? at; const gained = at - from;
+    const p = bookRef.current.locations.percentageFromCfi(cfiNow.current);
+    update("books", id, (x) => { x.bm = cfiNow.current; x.cfi = cfiNow.current; x.bmLoc = at; x.pct = p; x.last = todayK(); x.seen = cfiNow.current; if (x.status === "Up next") x.status = "Reading"; });
+    setSeenAt(null);
+    if (gained > 0 && gained <= MAX_COUNT) { updateDay(todayK(), (d) => { d.pages = String((Number(d.pages) || 0) + gained); d.checks = { ...(d.checks || {}), read: true }; }); toast(`Saved at page ${at + 1}. +${gained} ${gained === 1 ? "page" : "pages"} today.`); }
+    else if (gained > MAX_COUNT) toast(`Saved at page ${at + 1}. Big jump, so it isn't counted as read.`);
+    else toast(`Saved at page ${at + 1}.`);
+  };
+  const unsaved = locsReady && at != null && at > (bmLoc ?? openLoc.current ?? at);
+  const close = () => (unsaved && panel !== "leave" ? setPanel("leave") : onClose());
+  const onBm = locsReady && at != null && at === bmLoc;
 
   useEffect(() => { if (rend.current) applyPrefs(rend.current, prefs); try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} }, [prefs]);
 
@@ -93,9 +125,10 @@ export default function Reader({ id, onClose }) {
   return (
     <div className={`reader ${prefs.flow === "scroll" ? "scrollmode" : ""}`} style={{ "--rbg": t.bg, "--rink": t.ink }}>
       <header className="rtop">
-        <button className="rbtn" onClick={onClose} aria-label="Close book">‹ Shelf</button>
+        <button className="rbtn" onClick={close} aria-label="Close book">‹ Shelf</button>
         <div className="rtitle"><b>{b.title}</b><span>{chapter}</span></div>
         <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
+          <button className={`rbtn bm ${onBm ? "on" : ""}`} onClick={bookmark} aria-label="Bookmark this page"><svg viewBox="0 0 24 24" width="20" height="20" fill={onBm ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg></button>
           <button className="rbtn" onClick={() => setPanel(panel === "toc" ? "" : "toc")} aria-label="Chapters">☰</button>
           <button className="rbtn" onClick={() => setPanel(panel === "aa" ? "" : "aa")} aria-label="Text settings">Aa</button>
         </div>
@@ -106,6 +139,15 @@ export default function Reader({ id, onClose }) {
           <div className="rrow"><span>Page</span>{Object.entries(THEMES).map(([k, x]) => <button key={k} className={`swatch ${prefs.theme === k ? "on" : ""}`} style={{ background: x.bg, color: x.ink }} onClick={() => setPrefs({ ...prefs, theme: k })}>{x.label}</button>)}</div>
           <div className="rrow"><span>Read</span>{[["pages", "Pages"], ["scroll", "Scroll"]].map(([k, l]) => <button key={k} className={`swatch ${prefs.flow === k ? "on" : ""}`} onClick={() => setPrefs({ ...prefs, flow: k })}>{l}</button>)}</div>
           <div className="rrow"><span>Font</span>{Object.entries(FONTS).map(([k, [, l]]) => <button key={k} className={`swatch ${prefs.font === k ? "on" : ""}`} onClick={() => setPrefs({ ...prefs, font: k })}>{l}</button>)}</div>
+        </div>
+      )}
+      {panel === "leave" && (
+        <div className="rpanel">
+          <p style={{ margin: "0 0 12px" }}>You've read to <b>page {at + 1}</b> without saving. Bookmark it before you go?</p>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn" onClick={() => { bookmark(); onClose(); }}>Bookmark and close</button>
+            <button className="rbtn" style={{ color: "var(--ink)", borderColor: "var(--line)" }} onClick={onClose}>Close without saving</button>
+          </div>
         </div>
       )}
       {panel === "toc" && (
@@ -129,11 +171,16 @@ export default function Reader({ id, onClose }) {
         <button className="rnav next" onClick={() => turn(1)} aria-label="Next page">›</button>
         {err && <p className="rerr">{err}</p>}
       </div>
+      {seenAt && bmLoc != null && seenAt.loc > bmLoc + 1 && at === bmLoc && (
+        <button className="rjump" onClick={() => { rend.current.display(seenAt.cfi); setSeenAt(null); }}>You read up to page {seenAt.loc + 1} last time without bookmarking. Go there ›</button>
+      )}
       <footer className="rfoot">
-        {prefs.flow !== "scroll" && <button className="rbtn rpn" onClick={() => turn(-1)} aria-label="Previous page">‹</button>}
-        <div className="rbar"><i style={{ width: (pct * 100).toFixed(1) + "%" }} /></div>
-        <span>{locsReady ? `${Math.round(pct * 100)}%` : "Measuring…"}</span>
-        {prefs.flow !== "scroll" && <button className="rbtn rpn" onClick={() => turn(1)} aria-label="Next page">›</button>}
+        <button className="rbtn rpn" onClick={() => turn(-1)} aria-label={prefs.flow === "scroll" ? "Previous chapter" : "Previous page"}>{prefs.flow === "scroll" ? "‹ Ch" : "‹"}</button>
+        <div className="rmid">
+          <div className="rbar"><i style={{ width: total && at != null ? ((at + 1) / total * 100).toFixed(1) + "%" : "0%" }} />{bmLoc != null && total > 0 && <b className="rbmark" style={{ left: ((bmLoc + 1) / total * 100).toFixed(1) + "%" }} />}</div>
+          <span>{locsReady && at != null ? `Page ${at + 1} of ${total}` : "Measuring the book…"}{bmLoc != null && locsReady && at !== bmLoc ? ` · bookmark p. ${bmLoc + 1}` : ""}</span>
+        </div>
+        <button className="rbtn rpn" onClick={() => turn(1)} aria-label={prefs.flow === "scroll" ? "Next chapter" : "Next page"}>{prefs.flow === "scroll" ? "Ch ›" : "›"}</button>
       </footer>
     </div>
   );
