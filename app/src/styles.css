@@ -474,3 +474,7 @@ button.tag.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .sdel:hover{opacity:1}
 .uchip{min-height:34px;padding:4px 12px;border-radius:99px;font-size:13.5px;border-style:dashed;color:var(--c)}
 .shop .ch{align-items:flex-start}.shop .ch h2{margin:0}
+
+.ttext{cursor:pointer}
+.tedit{display:grid;gap:10px;padding:12px;margin:6px 0;border:1.5px solid var(--forest);border-radius:14px;background:var(--fill)}
+.tedit input:not([type=date]){font-size:16px;background:var(--card)}

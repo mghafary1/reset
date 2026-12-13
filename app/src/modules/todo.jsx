@@ -28,17 +28,38 @@ export function toTop3(text) {
 export const toggleTodo = (id) => update("todos", id, (x) => { x.done = !x.done; x.doneAt = x.done ? todayK() : null; });
 
 /** One row. Used here and on Home. */
+function TodoEdit({ id, n, onDone }) {
+  const t = todayK(); const [text, setText] = useState(n.text); const [due, setDue] = useState(n.due || ""); const [tag, setTag] = useState(n.tag || "");
+  const save = (e) => { e.preventDefault(); if (!text.trim()) return; update("todos", id, (x) => Object.assign(x, { text: text.trim(), due, tag })); onDone(); };
+  const chips = [["", "No date"], [t, "Today"], [add(t, 1), "Tomorrow"], [endOfWeek(), "This week"]];
+  return (
+    <form className="tedit" onSubmit={save}>
+      <input autoFocus value={text} onChange={(e) => setText(e.target.value)} aria-label="Edit to-do" />
+      <div className="tchips">
+        {chips.map(([v, l]) => <button type="button" key={l} className={due === v ? "on" : ""} onClick={() => setDue(v)}>{l}</button>)}
+        <input type="date" className="sel-sm" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Due date" />
+      </div>
+      <div className="tchips tags">{TAGS.map(([tid, l, c]) => <button type="button" key={tid} className={tag === tid ? "on" : ""} style={{ "--c": c }} onClick={() => setTag(tag === tid ? "" : tid)}>{l}</button>)}</div>
+      <div className="row sp">
+        <button type="button" className="ghost" style={{ color: "var(--rose)" }} onClick={() => { remove("todos", id); onDone(); }}>Delete</button>
+        <div className="row" style={{ gap: 6 }}><button type="button" onClick={onDone}>Cancel</button><button className="btn">Save</button></div>
+      </div>
+    </form>
+  );
+}
+
 export function TodoRow({ id, n, compact }) {
-  const [pop, setPop] = useState(false);
+  const [pop, setPop] = useState(false); const [edit, setEdit] = useState(false);
+  if (edit) return <TodoEdit id={id} n={n} onDone={() => setEdit(false)} />;
   const tg = tagOf(n.tag); const t = todayK(); const late = n.due && n.due < t && !n.done;
   const tick = () => { if (!n.done) { setPop(true); setTimeout(() => setPop(false), 450); } toggleTodo(id); };
   return (
     <div className={`todo ${n.done ? "done" : ""} ${pop ? "pop" : ""}`} style={{ "--c": tg ? tg[2] : "var(--forest)" }}>
       <button className="tbox" onClick={tick} aria-pressed={!!n.done} aria-label={n.done ? "Mark not done" : "Mark done"}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button>
-      <div className="ttext">
+      <div className="ttext" role="button" tabIndex={0} title="Tap to edit" onClick={() => setEdit(true)} onKeyDown={(e) => e.key === "Enter" && setEdit(true)}>
         <span>{n.text}</span>
         {!compact && (n.due || tg) && <small>{n.due && <em className={late ? "late" : ""}>{dueLabel(n.due)}</em>}{tg && <i>{tg[1]}</i>}</small>}
-        {compact && late && <small><em className="late">{dueLabel(n.due)}</em></small>}
+        {compact && n.due && <small><em className={late ? "late" : ""}>{dueLabel(n.due)}</em></small>}
       </div>
       {!compact && !n.done && <button className={`tstar ${n.star ? "on" : ""}`} onClick={() => update("todos", id, (x) => { x.star = !x.star; })} aria-label={n.star ? "Unstar" : "Star"}>★</button>}
       {!compact && !n.done && <button className="tmore" onClick={() => toTop3(n.text)} title="Add to today's Top 3">→ Top 3</button>}

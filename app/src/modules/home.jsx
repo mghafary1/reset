@@ -44,7 +44,9 @@ export default function Home({ go }) {
   const weekGym = live(S, "gym").filter(([, g]) => g.date > add(t, -7) && g.date <= t).length;
   const shop = live(S, "grocery").filter(([, g]) => !g.done && !g.archived);
   const todos = live(S, "todos").filter(([, x]) => !x.done);
-  const todoNow = sortTodos(todos.filter(([, x]) => (x.due && x.due <= t) || x.star));
+  // Everything open: overdue and today first, then starred, then upcoming, then anytime.
+  const rank = ([, x]) => (x.due && x.due <= t ? 0 : x.star ? 1 : x.due ? 2 : 3);
+  const todoNow = sortTodos([...todos]).sort((a, b) => rank(a) - rank(b));
   return (
     <>
       <div className="pagehead"><div><div className="hand">{hi}</div><h1>{nice(t, true)}</h1></div></div>
@@ -66,7 +68,7 @@ export default function Home({ go }) {
         <Card title="Minimums" span={7}><Minimums k={t} /><div style={{ marginTop: 14 }}><Prayers k={t} times={times} /></div></Card>
 
         <Card title="To-do" span={6} right={<a className="ghost" href="#todo">All {todos.length} ›</a>}>
-          {todoNow.length ? todoNow.slice(0, 6).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />) : <p className="mute" style={{ margin: 0 }}>{todos.length ? "Nothing due today. " : "Nothing on the list. "}<a href="#todo">Add something</a></p>}
+          {todoNow.length ? <>{todoNow.slice(0, 7).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />)}{todoNow.length > 7 && <a className="ghost" href="#todo">+ {todoNow.length - 7} more</a>}</> : <p className="mute" style={{ margin: 0 }}>Nothing on the list. <a href="#todo">Add something</a></p>}
         </Card>
         <Card title="Streaks" span={6}><Streaks /></Card>
         <Card title={h >= 17 ? "Close the day" : "At a glance"} span={12}>
