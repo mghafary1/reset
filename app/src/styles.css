@@ -503,3 +503,9 @@ button.tag.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .prow.now .pt{color:var(--teal);font-weight:700}
 .prow.on .pn{color:var(--mute)}
 .readnow .nowreading{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+
+.listsplit{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.listsplit::before,.listsplit::after{content:"";height:1.5px;background:var(--line);flex:1}
+.listsplit::before{flex:0 0 0}
+.listsplit span{font-size:12px;font-weight:700;color:var(--mute);text-transform:none}
+.mini.glance{grid-template-columns:minmax(0,1fr)}

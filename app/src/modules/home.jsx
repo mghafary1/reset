@@ -72,16 +72,17 @@ export default function Home({ go }) {
         <section className="card note s4"><div className="mute">Today's line</div><q>{q[0]}</q><div className="who">{q[1]}</div></section>
 
         <div className="s5 stackcol">
-          <Card title="Top 3 today"><Top3 k={t} /></Card>
+          <Card title="Top 3 today" right={<a className="ghost" href="#todo">To-do ›</a>}>
+            <Top3 k={t} />
+            <div className="listsplit"><span>To-do</span></div>
+            {todoNow.length ? <>{todoNow.slice(0, 6).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />)}{todoNow.length > 6 && <a className="ghost" href="#todo">+ {todoNow.length - 6} more</a>}</> : <p className="mute" style={{ margin: "4px 0 0" }}>Nothing else on the list. <a href="#todo">Add something</a></p>}
+          </Card>
           <PrayerCard />
         </div>
         <Card title="Minimums" span={7}><Minimums k={t} /></Card>
 
-        <Card title="To-do" span={6} right={<a className="ghost" href="#todo">All {todos.length} ›</a>}>
-          {todoNow.length ? <>{todoNow.slice(0, 7).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />)}{todoNow.length > 7 && <a className="ghost" href="#todo">+ {todoNow.length - 7} more</a>}</> : <p className="mute" style={{ margin: 0 }}>Nothing on the list. <a href="#todo">Add something</a></p>}
-        </Card>
         <Card title="Streaks" span={6}><Streaks /></Card>
-        <Card title={h >= 17 ? "Close the day" : "At a glance"} span={12}>
+        <Card title={h >= 17 ? "Close the day" : "At a glance"} span={6}>
           {h >= 17 ? <div className="row" style={{ marginBottom: 14 }}><p className="mute" style={{ margin: 0, flex: 1 }}>Three questions and tomorrow's top 3. Five minutes.</p><a className="btn" href="#tonight">Open tonight's page</a></div> : null}
           <div className="mini glance">
             <a href="#gym"><b className="serif">{weekGym}</b><span>gym sessions, last 7 days</span></a>
