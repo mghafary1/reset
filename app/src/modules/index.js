@@ -10,7 +10,8 @@ import Journal from "./journal.jsx";
 import Notes from "./notes.jsx";
 import Reading from "./reading.jsx";
 import Gym from "./gym.jsx";
-import Meals from "./meals.jsx";
+import Todo from "./todo.jsx";
+import Shopping from "./shopping.jsx";
 import Trading from "./trading.jsx";
 import Jobs from "./jobs.jsx";
 import Plan from "./plan.jsx";
@@ -21,12 +22,13 @@ export const GROUPS = ["Daily", "Life", "Work", "You"];
 export const MODULES = [
   { id: "home", label: "Home", icon: "home", group: "Daily", tab: true, Page: Home },
   { id: "today", label: "Today", icon: "today", group: "Daily", tab: true, Page: Today },
-  { id: "tonight", label: "Tonight", icon: "tonight", group: "Daily", tab: true, Page: Tonight },
+  { id: "todo", label: "To-do", icon: "todo", group: "Daily", tab: true, Page: Todo },
+  { id: "tonight", label: "Tonight", icon: "tonight", group: "Daily", Page: Tonight },
   { id: "journal", label: "Journal", icon: "journal", group: "Daily", Page: Journal },
   { id: "notes", label: "Notes", icon: "notes", group: "Daily", Page: Notes },
   { id: "read", label: "Reading", icon: "read", group: "Life", tab: true, Page: Reading },
   { id: "gym", label: "Gym", icon: "gym", group: "Life", Page: Gym },
-  { id: "meals", label: "Meals", icon: "meals", group: "Life", Page: Meals },
+  { id: "shopping", label: "Shopping", icon: "shop", group: "Life", Page: Shopping },
   { id: "trades", label: "Trading", icon: "trades", group: "Work", Page: Trading },
   { id: "jobs", label: "Jobs", icon: "jobs", group: "Work", Page: Jobs },
   { id: "plan", label: "The plan", icon: "plan", group: "You", Page: Plan },

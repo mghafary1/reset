@@ -6,6 +6,7 @@ import { QUOTES } from "../lib/content.js";
 import { usePrayerTimes, nextPrayer, ampm, leftText } from "../lib/prayer.js";
 import { Card, MonthDots, Top3, Minimums, Prayers, Tally } from "../ui/ui.jsx";
 import { Cover, lastBook, openBook, hasFile } from "./reading.jsx";
+import { TodoRow, sortTodos } from "./todo.jsx";
 import { bookFile } from "../lib/content.js";
 
 /** Re-render every minute (for the prayer countdown). */
@@ -41,7 +42,9 @@ export default function Home({ go }) {
   const reading = live(S, "books").filter(([, b]) => b.status === "Reading");
   const s = settings(S).prayer; const { times } = usePrayerTimes(s, t);
   const weekGym = live(S, "gym").filter(([, g]) => g.date > add(t, -7) && g.date <= t).length;
-  const grocery = live(S, "grocery").filter(([, g]) => !g.done);
+  const shop = live(S, "grocery").filter(([, g]) => !g.done && !g.archived);
+  const todos = live(S, "todos").filter(([, x]) => !x.done);
+  const todoNow = sortTodos(todos.filter(([, x]) => (x.due && x.due <= t) || x.star));
   return (
     <>
       <div className="pagehead"><div><div className="hand">{hi}</div><h1>{nice(t, true)}</h1></div></div>
@@ -62,12 +65,15 @@ export default function Home({ go }) {
         </div>
         <Card title="Minimums" span={7}><Minimums k={t} /><div style={{ marginTop: 14 }}><Prayers k={t} times={times} /></div></Card>
 
+        <Card title="To-do" span={6} right={<a className="ghost" href="#todo">All {todos.length} ›</a>}>
+          {todoNow.length ? todoNow.slice(0, 6).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />) : <p className="mute" style={{ margin: 0 }}>{todos.length ? "Nothing due today. " : "Nothing on the list. "}<a href="#todo">Add something</a></p>}
+        </Card>
         <Card title="Streaks" span={6}><Streaks /></Card>
-        <Card title={h >= 17 ? "Close the day" : "This week"} span={6}>
-          {h >= 17 ? <><p className="mute" style={{ marginTop: 0 }}>Three questions and tomorrow's top 3. Five minutes.</p><a className="btn" href="#tonight">Open tonight's page</a></> : null}
-          <div className="mini" style={{ marginTop: h >= 17 ? 16 : 0 }}>
+        <Card title={h >= 17 ? "Close the day" : "At a glance"} span={12}>
+          {h >= 17 ? <div className="row" style={{ marginBottom: 14 }}><p className="mute" style={{ margin: 0, flex: 1 }}>Three questions and tomorrow's top 3. Five minutes.</p><a className="btn" href="#tonight">Open tonight's page</a></div> : null}
+          <div className="mini glance">
             <a href="#gym"><b className="serif">{weekGym}</b><span>gym sessions, last 7 days</span></a>
-            <a href="#meals"><b className="serif">{grocery.length}</b><span>{grocery.length === 1 ? "thing" : "things"} on the grocery list</span></a>
+            <a href="#shopping"><b className="serif">{shop.length}</b><span>{shop.length === 1 ? "thing" : "things"} to buy</span></a>
             <a href="#jobs"><b className="serif">{live(S, "jobs").filter(([, j]) => j.status !== "Saved").length}</b><span>job applications sent</span></a>
           </div>
         </Card>

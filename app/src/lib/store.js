@@ -8,7 +8,7 @@ import { BOOKS } from "./content.js";
 import { add, todayK, dayNum, pad } from "./dates.js";
 
 // To add a module with its own data, add its collection name here.
-export const COLLECTIONS = ["days", "books", "trades", "jobs", "gym", "meals", "grocery", "notes", "settings"];
+export const COLLECTIONS = ["days", "books", "trades", "jobs", "gym", "meals", "grocery", "notes", "todos", "settings"];
 
 function blank() {
   const S = {}; COLLECTIONS.forEach((c) => (S[c] = {}));

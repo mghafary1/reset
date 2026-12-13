@@ -417,3 +417,60 @@ button.tag.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .gtext{margin:4px 0;font-size:14.5px}
 .reader .epub-container{overflow-anchor:none;overscroll-behavior:contain}
 .reader{height:100dvh}
+
+/* ---------- to-do ---------- */
+.donebadge{display:flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:3px solid var(--forest);color:var(--forest);transform:rotate(-8deg);background:var(--card);box-shadow:var(--shadow)}
+.donebadge b{font-family:Literata,Georgia,serif;font-size:30px;line-height:1}
+.donebadge span{font-size:11px;font-weight:700}
+.tadd{display:grid;gap:10px;margin-bottom:12px}
+.tadd input{font-size:17px}
+.tchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tchips button{min-height:34px;padding:4px 12px;border-radius:99px;font-size:13.5px}
+.tchips button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.tchips.tags button{--c:var(--forest)}
+.tchips.tags button.on{background:var(--c);border-color:var(--c);color:#fff}
+.tfilter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding:2px}
+.tfilter button{flex:none;min-height:36px;padding:4px 13px;border-radius:99px;font-size:14px}
+.tfilter button span{color:var(--mute);margin-left:2px}
+.tfilter button.on{background:var(--forest2);border-color:var(--forest);color:var(--forest)}
+.tgroups{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+.tgroup h2{display:flex;justify-content:space-between}
+.tgroup h2 span{font-family:Figtree,sans-serif;font-size:14px;color:var(--mute)}
+.tgroup.over{border-left:4px solid var(--rose)}
+.tgroup.over h2{color:var(--rose)}
+.donegrp{margin-top:14px}
+.todo{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px dashed var(--line)}
+.todo:last-child{border-bottom:0}
+.tbox{width:28px;height:28px;min-height:0;padding:0;border-radius:9px;border:2px solid var(--c);background:var(--card);color:transparent;flex:none;display:grid;place-items:center;transition:background .15s,color .15s}
+.todo.done .tbox{background:var(--c);color:#fff}
+.todo.pop .tbox{animation:tpop .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes tpop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-10deg)}100%{transform:scale(1)}}
+.ttext{flex:1;display:flex;flex-direction:column;gap:2px;font-weight:600}
+.ttext small{display:flex;gap:8px;font-size:12.5px;font-weight:600}
+.ttext small em{font-style:normal;color:var(--mute)}
+.ttext small em.late{color:var(--rose)}
+.ttext small i{font-style:normal;color:var(--c)}
+.todo.done .ttext span{text-decoration:line-through;color:var(--mute)}
+.tstar{min-height:36px;width:36px;padding:0;border:0;background:none;font-size:18px;color:var(--line)}
+.tstar.on{color:var(--ochre)}
+.tmore{min-height:34px;padding:4px 10px;font-size:12.5px;border-radius:99px;color:var(--mute)}
+.tempty{text-align:center;padding:30px}
+.tbig{font-size:44px;color:var(--forest);font-weight:800;line-height:1;margin-bottom:8px}
+@media(max-width:600px){.tmore{display:none}.donebadge{width:70px;height:70px}.donebadge b{font-size:24px}}
+.glance{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+
+/* ---------- shopping ---------- */
+.shop{border-top:5px solid var(--c)}
+.shop .ch h2{color:var(--c)}
+.shopitems{margin-top:10px}
+.sitem{display:flex;align-items:center;gap:6px;border-bottom:1px dashed var(--line)}
+.sitem:last-child{border-bottom:0}
+.sbox{flex:1;display:flex;align-items:center;gap:12px;border:0;background:none;border-radius:0;padding:11px 2px;text-align:left;font-weight:600;font-size:16px}
+.sbox span{width:24px;height:24px;border:2px solid var(--c);border-radius:50%;flex:none;position:relative}
+.sitem.done .sbox{color:var(--mute);text-decoration:line-through}
+.sitem.done .sbox span{background:var(--c)}
+.sitem.done .sbox span::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.sdel{min-height:34px;width:34px;padding:0;border:0;background:none;color:var(--mute);opacity:.5}
+.sdel:hover{opacity:1}
+.uchip{min-height:34px;padding:4px 12px;border-radius:99px;font-size:13.5px;border-style:dashed;color:var(--c)}
+.shop .ch{align-items:flex-start}.shop .ch h2{margin:0}
