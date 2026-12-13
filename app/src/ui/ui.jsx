@@ -85,7 +85,7 @@ export function Minimums({ k }) {
           <span className="ink" style={{ background: c }} /><span className="lab">{l}{sub && <small>{sub}</small>}</span><Stamp on={d.checks[m]} color={c} />
         </button>
       ))}
-      <div className="habit"><span className="ink" style={{ background: "var(--teal)" }} /><span className="lab">All five prayers<small>Tap them below</small></span><Stamp on={(d.prayers || []).every(Boolean)} color="var(--teal)" /></div>
+      <div className="habit"><span className="ink" style={{ background: "var(--teal)" }} /><span className="lab">All five prayers<small>{(d.prayers || []).filter(Boolean).length} of 5, mark them in Prayers</small></span><Stamp on={(d.prayers || []).every(Boolean)} color="var(--teal)" /></div>
       <a className="habit" href="#tonight"><span className="ink" style={{ background: "var(--plum)" }} /><span className="lab">Planned tomorrow<small>On the Tonight page</small></span><Stamp on={planned(S, k)} color="var(--plum)" /></a>
     </div>
   );

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { useStore, done, streak, live, settings, getDay } from "../lib/store.js";
+import { useStore, done, streak, live, settings, getDay, updateDay, getS } from "../lib/store.js";
 import { TOTAL, DAYS, START } from "../lib/config.js";
 import { todayK, dayNum, nice, key, add } from "../lib/dates.js";
 import { QUOTES } from "../lib/content.js";
 import { usePrayerTimes, nextPrayer, ampm, leftText } from "../lib/prayer.js";
-import { Card, MonthDots, Top3, Minimums, Prayers, Tally } from "../ui/ui.jsx";
+import { Card, MonthDots, Top3, Minimums, Tally, celebrate } from "../ui/ui.jsx";
+import { PRAYERS } from "../lib/config.js";
 import { Cover, lastBook, openBook, hasFile } from "./reading.jsx";
 import { TodoRow, sortTodos } from "./todo.jsx";
 import { bookFile } from "../lib/content.js";
@@ -19,20 +20,28 @@ export function Streaks() {
   return <div className="tally">{rows.map(([l, t, c]) => { const n = streak(t); return <div className="tl" key={l}><span>{l}</span><Tally n={n} color={c} /><b>{n}</b></div>; })}</div>;
 }
 
-export function PrayerCard() {
+/** The one place for prayers: times for the day, tap a prayer to mark it done. */
+export function PrayerCard({ k }) {
   useMinute();
-  const { S } = useStore(); const s = settings(S).prayer; const t = todayK();
-  const { times, err } = usePrayerTimes(s, t); const nx = nextPrayer(times); const d = getDay(S, t);
-  if (!s || s.lat == null) return <Card title="Prayer times"><p className="mute" style={{ marginTop: 0 }}>Set your location once and the times show up here every day.</p><a className="btn" href="#settings">Set location</a></Card>;
+  const { S } = useStore(); const s = settings(S).prayer; const t = todayK(); const day = k || t;
+  const { times, err } = usePrayerTimes(s, day); const nx = day === t ? nextPrayer(times) : null; const d = getDay(S, day);
+  const count = (d.prayers || []).filter(Boolean).length;
+  const toggle = (i) => { const before = done(getS(), day); updateDay(day, (x) => { x.prayers = [...(x.prayers || [0, 0, 0, 0, 0])]; x.prayers[i] = x.prayers[i] ? 0 : 1; }); celebrate(getS(), day, before); };
   return (
-    <Card title="Prayer times" right={<span className="mute">{s.city || "Your location"}</span>}>
+    <Card title="Prayers" right={<span className="pcount">{count}/5</span>}>
+      {!s || s.lat == null ? <p className="mute" style={{ margin: "0 0 10px" }}>Times appear once you <a href="#settings">set your location</a>.</p> : null}
       {err && <p className="mute">{err}</p>}
-      {nx && <div className="next"><span className="mute">Next</span><b className="serif">{nx.name}</b><span>{ampm(nx.at)} · in {leftText(nx.left)}</span></div>}
-      {times && <ul className="ptimes">{["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].map((p, i) => <li key={p} className={`${nx && nx.name === p && !nx.tomorrow ? "now" : ""} ${d.prayers[i] ? "prayed" : ""}`}><span>{p}</span><span>{ampm(times[p])}</span></li>)}</ul>}
+      {nx && !nx.tomorrow && <div className="next"><span className="mute">Next</span><b className="serif">{nx.name}</b><span className="mute">in {leftText(nx.left)}</span></div>}
+      <div className="plist">
+        {PRAYERS.map((p, i) => (
+          <button key={p} className={`prow ${d.prayers[i] ? "on" : ""} ${nx && nx.name === p && !nx.tomorrow ? "now" : ""}`} onClick={() => toggle(i)} aria-pressed={!!d.prayers[i]}>
+            <span className="pc" /><span className="pn">{p}</span><span className="pt">{times ? ampm(times[p]) : ""}</span>
+          </button>
+        ))}
+      </div>
     </Card>
   );
 }
-
 export default function Home({ go }) {
   useMinute();
   const { S } = useStore();
@@ -53,34 +62,30 @@ export default function Home({ go }) {
       <div className="grid">
         <section className="card hero s8">
           {got >= TOTAL && <div className="kept-stamp">KEPT</div>}
-          <div>
-            <div className="daybig">{n < 1 ? "Day 1" : n > DAYS ? "Done" : `Day ${n}`}<small>{n < 1 ? `starts tomorrow, ${nice(key(START))}` : n > DAYS ? "30 days complete" : "of 30 · Dec 12 to Jan 10"}</small></div>
-            <div className="score"><b>{got}/{TOTAL}</b><span className="mute">minimums today</span></div>
+          <div className="herol">
+            <div className="daybig">{n < 1 ? "Day 1" : n > DAYS ? "Done" : `Day ${n}`}</div>
+            <div className="mute dsub">{n < 1 ? `starts ${nice(key(START))}` : n > DAYS ? "30 days complete" : "of 30"}</div>
+            <div className="score"><b>{got}/{TOTAL}</b><span className="mute">today</span></div>
           </div>
-          <div><MonthDots onPick={(k) => go("today", k)} /><div className="mute" style={{ marginTop: 10 }}>Filled dots are kept days. Tap one to open it.</div></div>
+          <MonthDots onPick={(k) => go("today", k)} />
         </section>
-        <section className="card note s4"><div className="mute">Today's line</div><q>{q[0]}</q><div className="who">{q[1]}</div></section>
+        <section className="card note s4"><q>{q[0]}</q><div className="who">{q[1]}</div></section>
 
+        {h >= 17 && <a className="card s12 evening" href="#tonight"><span><b>Close the day.</b> Three questions and tomorrow's Top 3.</span><span className="btn">Tonight ›</span></a>}
+
+        <Card title="Today" span={7}>
+          <Top3 k={t} />
+          <div className="divider" />
+          <Minimums k={t} />
+        </Card>
         <div className="s5 stackcol">
-          <Card title="Top 3 today"><Top3 k={t} /></Card>
           <PrayerCard />
+          <Card title="To-do" right={<a className="ghost" href="#todo">All {todos.length} ›</a>}>
+            {todoNow.length ? <>{todoNow.slice(0, 5).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />)}{todoNow.length > 5 && <a className="ghost" href="#todo">+ {todoNow.length - 5} more</a>}</> : <p className="mute" style={{ margin: 0 }}>Nothing on the list. <a href="#todo">Add something</a></p>}
+          </Card>
         </div>
-        <Card title="Minimums" span={7}><Minimums k={t} /><div style={{ marginTop: 14 }}><Prayers k={t} times={times} /></div></Card>
 
-        <Card title="To-do" span={6} right={<a className="ghost" href="#todo">All {todos.length} ›</a>}>
-          {todoNow.length ? <>{todoNow.slice(0, 7).map(([id, x]) => <TodoRow key={id} id={id} n={x} compact />)}{todoNow.length > 7 && <a className="ghost" href="#todo">+ {todoNow.length - 7} more</a>}</> : <p className="mute" style={{ margin: 0 }}>Nothing on the list. <a href="#todo">Add something</a></p>}
-        </Card>
-        <Card title="Streaks" span={6}><Streaks /></Card>
-        <Card title={h >= 17 ? "Close the day" : "At a glance"} span={12}>
-          {h >= 17 ? <div className="row" style={{ marginBottom: 14 }}><p className="mute" style={{ margin: 0, flex: 1 }}>Three questions and tomorrow's top 3. Five minutes.</p><a className="btn" href="#tonight">Open tonight's page</a></div> : null}
-          <div className="mini glance">
-            <a href="#gym"><b className="serif">{weekGym}</b><span>gym sessions, last 7 days</span></a>
-            <a href="#shopping"><b className="serif">{shop.length}</b><span>{shop.length === 1 ? "thing" : "things"} to buy</span></a>
-            <a href="#jobs"><b className="serif">{live(S, "jobs").filter(([, j]) => j.status !== "Saved").length}</b><span>job applications sent</span></a>
-          </div>
-        </Card>
-
-        <Card title="Reading now" span={12} right={<a className="ghost" href="#read">The shelf ›</a>}>
+        <Card title="Reading now" span={12} className="readnow" right={<a className="ghost" href="#read">The shelf ›</a>}>
           <div className="nowreading">
             {(() => {
               const last = lastBook(S);

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useStore, getDay, updateDay, settings } from "../lib/store.js";
 import { hhmm } from "../lib/dates.js";
 import { usePrayerTimes } from "../lib/prayer.js";
-import { Card, PageHead, DayNav, Top3, Minimums, Prayers, Field, toast } from "../ui/ui.jsx";
+import { Card, PageHead, DayNav, Top3, Minimums, Field, toast } from "../ui/ui.jsx";
+import { PrayerCard } from "./home.jsx";
 
 function Cravings({ k }) {
   const { S } = useStore(); const d = getDay(S, k);
@@ -45,7 +46,7 @@ export default function Today({ sel, setSel }) {
         <div className="s7 stackcol">
           <Card title="Top 3"><Top3 k={sel} /></Card>
           <Card title="Minimums"><Minimums k={sel} /></Card>
-          <Card title="Prayers"><Prayers k={sel} times={times} /></Card>
+          <PrayerCard k={sel} />
         </div>
         <div className="s5 stackcol">
           <Card title="Cravings"><Cravings k={sel} /></Card>
