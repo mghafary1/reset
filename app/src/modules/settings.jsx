@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useStore, settings, update, auth } from "../lib/store.js";
-import { METHODS, VERSION } from "../lib/config.js";
+import { METHODS, VERSION, GYM_TARGET, MAX_REST } from "../lib/config.js";
 import { todayK } from "../lib/dates.js";
 import { usePrayerTimes, ampm } from "../lib/prayer.js";
 import { Card, PageHead, Field, toast } from "../ui/ui.jsx";
@@ -36,6 +36,12 @@ export default function Settings() {
             <button className="full">Save location</button>
           </form>
           {times && <p className="mute" style={{ marginBottom: 0 }}>Today: {["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].map((p) => `${p} ${ampm(times[p])}`).join(" · ")}</p>}
+        </Card>
+        <Card title="Gym" span={5}>
+          <label className="fld"><span>Gym days per week</span>
+            <select value={settings(S).gymTarget || GYM_TARGET} onChange={(e) => update("settings", "main", (x) => { x.gymTarget = +e.target.value; })}>{[3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} days</option>)}</select>
+          </label>
+          <p className="mute" style={{ marginBottom: 0 }}>On other days, tap Rest on the Gym row. Up to {MAX_REST} rest days a week still count as kept.</p>
         </Card>
         <Card title="Account" span={5}>
           <p style={{ margin: "0 0 4px" }}>{meta.user ? meta.user.email : "This device only"}</p>

@@ -1,7 +1,8 @@
 // Gym: a week calendar. Tap a day to log start and finish time, which muscle groups, and what you did.
 // One entry per day, stored as gym/<date>. Saving ticks Gym for that day.
 import { useState } from "react";
-import { useStore, live, update, remove, updateDay } from "../lib/store.js";
+import { useStore, live, update, remove, updateDay, gymWeek } from "../lib/store.js";
+import { MAX_REST } from "../lib/config.js";
 import { todayK, add, parse, nice, key } from "../lib/dates.js";
 import { Card, PageHead, Stats, Field, Empty, DeleteButton, toast } from "../ui/ui.jsx";
 
@@ -103,7 +104,7 @@ export default function Gym() {
                       <span className="wsum">{(e.groups || []).map((g) => gOf(g)[1]).join(", ") || e.type || "Logged"}</span>
                       {e.start && e.end && <span className="wtime">{dur(mins(e.start, e.end))}</span>}
                     </>
-                  ) : <span className="wadd">{k <= t ? "+ Log" : ""}</span>}
+                  ) : S.days[k] && S.days[k].checks && S.days[k].checks.rest ? <span className="wrest">Rest</span> : <span className="wadd">{k <= t ? "+ Log" : ""}</span>}
                 </button>
               );
             })}
@@ -111,7 +112,7 @@ export default function Gym() {
         </Card>
         {open && <div className="s12"><DayEditor key={open} k={open} onClose={() => setOpen(null)} /></div>}
         <Card span={5} title="This week">
-          <Stats items={[[weekEntries.length, "Sessions"], [weekMins ? dur(weekMins) : "–", "Time trained"]]} />
+          {(() => { const gw = gymWeek(S, wk); return <Stats items={[[`${gw.gym}/${gw.target}`, "Gym days"], [`${gw.rest}/${MAX_REST}`, "Rest days"], [weekMins ? dur(weekMins) : "–", "Time trained"]]} />; })()}
           <div className="mgcount">{GROUPS.map(([g, l, c]) => <div key={g} style={{ "--c": c }} className={counts[g] ? "" : "zero"}><i />{l}<b>{counts[g]}×</b></div>)}</div>
         </Card>
         <Card span={7} title="Recent sessions">

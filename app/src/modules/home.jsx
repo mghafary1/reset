@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useStore, done, streak, live, settings, getDay, updateDay, getS } from "../lib/store.js";
+import { useStore, done, streak, live, settings, getDay, updateDay, getS, gymWeek } from "../lib/store.js";
 import { TOTAL, DAYS, START } from "../lib/config.js";
 import { todayK, dayNum, nice, key, add } from "../lib/dates.js";
 import { QUOTES } from "../lib/content.js";
@@ -17,7 +17,14 @@ export function Streaks() {
   const { S } = useStore();
   const has = (m) => (k) => !!(S.days[k] && S.days[k].checks && S.days[k].checks[m]);
   const rows = [["Clean", has("clean"), "var(--rose)"], ["Prayers", (k) => !!(S.days[k] && (S.days[k].prayers || []).every(Boolean)), "var(--teal)"], ["Gym", has("gym"), "var(--ember)"], ["Cooked", has("cooked"), "var(--ochre)"], ["Read", has("read"), "var(--blue)"]];
-  return <div className="tally">{rows.map(([l, t, c]) => { const n = streak(t); return <div className="tl" key={l}><span>{l}</span><Tally n={n} color={c} /><b>{n}</b></div>; })}</div>;
+  const gw = gymWeek(S, todayK());
+  return (
+    <div className="tally">
+      {rows.map(([l, t, c]) => l === "Gym"
+        ? <div className="tl" key={l}><span>Gym</span><div className="gweek">{Array.from({ length: gw.target }, (_, i) => <i key={i} className={i < gw.gym ? "on" : ""} />)}{gw.rest > 0 && <em>+{gw.rest} rest</em>}</div><b>{gw.gym}/{gw.target}</b></div>
+        : (() => { const n = streak(t); return <div className="tl" key={l}><span>{l}</span><Tally n={n} color={c} /><b>{n}</b></div>; })())}
+    </div>
+  );
 }
 
 /** The one place for prayers: times for the day, tap a prayer to mark it done. */

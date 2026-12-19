@@ -520,3 +520,16 @@ button.tag.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .seg button.on{background:rgba(255,255,255,.16);color:#fff}
 .mkcolors .thick.del{color:#ff8a8a;border-color:rgba(255,138,138,.4)}
 .mkhint{text-align:center;font-size:12px;opacity:.55}
+
+/* gym: rest days */
+.habitbtn{background:none;border:0;padding:0;min-height:0;text-align:left;color:inherit;font:inherit;font-weight:600;border-radius:0}
+.habit .lab.habitbtn{flex:1}
+.restbtn{min-height:34px;padding:4px 12px;border-radius:99px;font-size:13px;color:var(--mute)}
+.restbtn.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.restbtn:disabled{opacity:.4}
+.gweek{display:flex;gap:5px;align-items:center}
+.gweek i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ember)}
+.gweek i.on{background:var(--ember)}
+.gweek em{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px}
+.tl{grid-template-columns:96px minmax(0,1fr) 44px}
+.wrest{font-size:12px;font-weight:700;color:var(--mute);margin-top:auto}

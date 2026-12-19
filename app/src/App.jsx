@@ -7,6 +7,8 @@ import Icon from "./ui/icons.jsx";
 import { Toaster, PageHead } from "./ui/ui.jsx";
 
 const byId = Object.fromEntries(MODULES.map((m) => [m.id, m]));
+// A fresh start always lands on Home, whatever address the phone saved.
+if (location.hash && location.hash !== "#home") history.replaceState(null, "", location.pathname + location.search);
 const readHash = () => { const h = location.hash.slice(1); return byId[h] || h === "more" ? h : "home"; };
 
 function Brand() { return <a className="brand" href="#home"><span className="mark">R</span>Reset</a>; }

@@ -1,5 +1,5 @@
 // Shown in Settings so you can tell which version your device is running.
-export const VERSION = "2.5 · Dec 14";
+export const VERSION = "2.6 · Dec 18";
 
 // App-wide settings you might want to change.
 
@@ -14,6 +14,11 @@ export const SUPABASE_KEY = "sb_publishable_HyqSwykjYOG536qen6KasA_JogsR9T5";
 
 // Browser storage key. Keep it the same so saved data keeps loading.
 export const STORAGE_KEY = "reset30-v2";
+
+// Gym: a rest day also keeps the Gym minimum, up to this many per week (Mon to Sun).
+export const MAX_REST = 3;
+// Default weekly gym target; change it in Settings.
+export const GYM_TARGET = 5;
 
 export const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 

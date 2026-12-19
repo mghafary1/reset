@@ -1,9 +1,9 @@
 // Shared building blocks. Modules build their pages from these.
 import { useEffect, useState } from "react";
 import Icon from "./icons.jsx";
-import { DAYS, START, TOTAL, PRAYERS, MINS } from "../lib/config.js";
+import { DAYS, START, TOTAL, PRAYERS, MINS, MAX_REST } from "../lib/config.js";
 import { add, key, todayK, nice, dayNum } from "../lib/dates.js";
-import { useStore, done, getDay, updateDay, planned, getS } from "../lib/store.js";
+import { useStore, done, getDay, updateDay, planned, getS, gymWeek } from "../lib/store.js";
 import { ampm } from "../lib/prayer.js";
 
 export const Card = ({ title, span, className = "", children, right, style }) => (
@@ -78,9 +78,24 @@ export function Top3({ k }) {
 export function Minimums({ k }) {
   const { S } = useStore(); const d = getDay(S, k);
   const toggle = (m) => { const before = done(S, k); updateDay(k, (x) => { x.checks = { ...(x.checks || {}), [m]: !(x.checks || {})[m] }; }); celebrate(getS(), k, before); };
+  const gw = gymWeek(S, k);
+  // Gym and Rest are either/or for a day. Rest is capped per week.
+  const setGym = (which) => {
+    const cur = d.checks[which]; if (which === "rest" && !cur && !gw.restLeft) return toast(`Already ${MAX_REST} rest days this week.`);
+    const before = done(S, k);
+    updateDay(k, (x) => { const c = { ...(x.checks || {}) }; c[which] = !cur; if (!cur) c[which === "gym" ? "rest" : "gym"] = false; x.checks = c; });
+    celebrate(getS(), k, before);
+  };
   return (
     <div>
-      {MINS.map(([m, l, c, sub]) => (
+      {MINS.map(([m, l, c, sub]) => m === "gym" ? (
+        <div className="habit" key={m}>
+          <span className="ink" style={{ background: c }} />
+          <button className="lab habitbtn" onClick={() => setGym("gym")} aria-pressed={!!d.checks.gym}>{d.checks.rest ? "Rest day" : l}<small>{gw.gym}/{gw.target} this week{d.checks.rest ? "" : ` · ${gw.restLeft} rest ${gw.restLeft === 1 ? "day" : "days"} left`}</small></button>
+          <button className={`restbtn ${d.checks.rest ? "on" : ""}`} onClick={() => setGym("rest")} aria-pressed={!!d.checks.rest} disabled={!d.checks.rest && !gw.restLeft} title={!d.checks.rest && !gw.restLeft ? `Already ${MAX_REST} rest days this week` : "Rest day"}>Rest</button>
+          <button className="habitbtn" onClick={() => setGym("gym")} aria-label="Gym done"><Stamp on={d.checks.gym || d.checks.rest} color={d.checks.rest ? "var(--mute)" : c} /></button>
+        </div>
+      ) : (
         <button className="habit" key={m} onClick={() => toggle(m)} aria-pressed={!!d.checks[m]}>
           <span className="ink" style={{ background: c }} /><span className="lab">{l}{sub && <small>{sub}</small>}</span><Stamp on={d.checks[m]} color={c} />
         </button>

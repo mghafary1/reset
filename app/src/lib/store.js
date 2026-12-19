@@ -3,9 +3,9 @@
 // Data is saved in the browser right away, and synced to Supabase when signed in.
 import { useSyncExternalStore } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { STORAGE_KEY, SUPABASE_URL, SUPABASE_KEY, MINS, TOTAL, DAYS } from "./config.js";
+import { STORAGE_KEY, SUPABASE_URL, SUPABASE_KEY, MINS, TOTAL, DAYS, MAX_REST, GYM_TARGET } from "./config.js";
 import { BOOKS } from "./content.js";
-import { add, todayK, dayNum, pad } from "./dates.js";
+import { add, todayK, dayNum, pad, parse } from "./dates.js";
 
 // To add a module with its own data, add its collection name here.
 export const COLLECTIONS = ["days", "books", "trades", "jobs", "gym", "meals", "grocery", "notes", "todos", "settings"];
@@ -60,9 +60,17 @@ export const updateDay = (k, fn) => update("days", k, fn, BLANK_DAY);
 export const planned = (S, k) => { const n = S.days[add(k, 1)]; return !!(n && n.top3 && n.top3.some((t) => t && t.trim())); };
 export function done(S, k) {
   const d = S.days[k]; let n = 0;
-  if (d) { n += MINS.filter(([m]) => d.checks && d.checks[m]).length; if ((d.prayers || []).every(Boolean)) n++; }
+  if (d) { n += MINS.filter(([m]) => d.checks && (d.checks[m] || (m === "gym" && d.checks.rest))).length; if ((d.prayers || []).every(Boolean)) n++; }
   if (planned(S, k)) n++;
   return n;
+}
+/* ---------- gym week (Mon to Sun) ---------- */
+export const weekStart = (k) => add(k, -((parse(k).getDay() + 6) % 7));
+export const weekDays = (k) => { const m = weekStart(k); return Array.from({ length: 7 }, (_, i) => add(m, i)); };
+export function gymWeek(S, k) {
+  const ds = weekDays(k); const c = (f) => ds.filter((x) => S.days[x] && S.days[x].checks && S.days[x].checks[f]).length;
+  const target = Number((S.settings.main || {}).gymTarget) || GYM_TARGET;
+  return { gym: c("gym"), rest: c("rest"), restLeft: Math.max(0, MAX_REST - c("rest")), target };
 }
 export const kept = (S) => Object.keys(S.days).filter((k) => dayNum(k) >= 1 && dayNum(k) <= DAYS && done(S, k) >= TOTAL).length;
 export function streak(test) { let k = todayK(), n = 0; if (!test(k)) k = add(k, -1); while (dayNum(k) >= 1 && test(k)) { n++; k = add(k, -1); } return n; }
