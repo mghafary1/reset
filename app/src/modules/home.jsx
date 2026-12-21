@@ -16,7 +16,7 @@ function useMinute() { const [, set] = useState(0); useEffect(() => { const t = 
 export function Streaks() {
   const { S } = useStore();
   const has = (m) => (k) => !!(S.days[k] && S.days[k].checks && S.days[k].checks[m]);
-  const rows = [["Clean", has("clean"), "var(--rose)"], ["Prayers", (k) => !!(S.days[k] && (S.days[k].prayers || []).every(Boolean)), "var(--teal)"], ["Gym", has("gym"), "var(--ember)"], ["Cooked", has("cooked"), "var(--ochre)"], ["Read", has("read"), "var(--blue)"]];
+  const rows = [["Clean", has("clean"), "var(--rose)"], ["Prayers", (k) => !!(S.days[k] && (S.days[k].prayers || []).every(Boolean)), "var(--teal)"], ["Gym", has("gym"), "var(--ember)"], ["Read", has("read"), "var(--blue)"]];
   const gw = gymWeek(S, todayK());
   return (
     <div className="tally">

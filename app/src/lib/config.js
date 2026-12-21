@@ -26,7 +26,6 @@ export const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 export const MINS = [
   ["clean", "Stayed clean", "var(--rose)", "Every craving ridden out"],
   ["gym", "Gym", "var(--ember)", "6:00 AM"],
-  ["cooked", "Cooked, no delivery", "var(--ochre)", ""],
   ["read", "Read", "var(--blue)", "A book, not the phone"]
 ];
 // Minimums plus "all prayers" and "planned tomorrow".
