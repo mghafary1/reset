@@ -5,7 +5,7 @@ import { todayK, add, weekOf, dow, nice, short } from "../dates.js";
 import { Card, Ring, Icon, Dots, Sheet, Empty, Bars, BufInput, CountUp } from "../ui.jsx";
 
 const FEEL = ["Drained", "Heavy", "Okay", "Good", "Strong"];
-const GROUPS = { chest: "Chest", shoulders: "Shoulders", triceps: "Triceps", biceps: "Biceps", back: "Back", legs: "Legs" };
+import { GROUP_LABEL as GROUPS } from "../../lib/exercises.js";
 const gymOn = (R, k) => { const g = (R.gym || {})[k]; if (g && !g.del) return g; return Object.values(R.gym || {}).find((x) => x && !x.del && x.date === k) || null; };
 const mins = (a, b) => { if (!a || !b) return 0; const [h1, m1] = a.split(":").map(Number), [h2, m2] = b.split(":").map(Number); let d = h2 * 60 + m2 - (h1 * 60 + m1); if (d < 0) d += 1440; return d; };
 
@@ -22,7 +22,8 @@ function DaySheet({ k, onClose }) {
         </div>
         <div className="ci"><span>Felt</span><Dots value={f.v || 0} onChange={(v) => update("feel", k, (x) => { x.v = v; })} labels={FEEL} /><b>{f.v ? FEEL[f.v - 1] : "–"}</b></div>
         <BufInput area value={f.note || ""} placeholder="A word on the session (optional)" onSave={(v) => update("feel", k, (x) => { x.note = v; })} rows={2} />
-        {g ? <p className="small mute">Logged in Reset: {(g.groups || []).map((x) => GROUPS[x] || x).join(", ") || "session"}{g.start && g.end ? ` · ${mins(g.start, g.end)} min` : ""}</p> : <p className="faint small">Muscle groups and times are logged in Reset's gym page.</p>}
+        {g ? <div className="small mute"><p style={{ margin: 0 }}>Logged: {(g.groups || []).map((x) => GROUPS[x] || x).join(", ") || "session"}{g.start && g.end ? ` · ${mins(g.start, g.end)} min` : ""}</p>{(g.ex || []).length > 0 && <p style={{ margin: "4px 0 0" }}>{g.ex.map((e) => e.n).join(" · ")}</p>}</div> : <p className="faint small">Pick the exercises you did in the Gym log.</p>}
+        <a className="btn ghost full" href="#gym" onClick={onClose}>{g ? "Edit in Gym log" : "Log exercises"}</a>
         <button className="btn full" onClick={onClose}>Done</button>
       </div>
     </Sheet>
@@ -54,7 +55,7 @@ export default function Body() {
         {feels.some((x) => x.v != null) ? <Bars vals={feels} h={80} /> : <Empty icon="heart">After a session, tap the day above and pick how you felt.</Empty>}
       </Card>
       <Card label="Recent sessions" icon="flame" span={7} delay={140}>
-        {sessions.length ? <ul className="list">{sessions.map(([k, d, g, f]) => <li key={k}><div><b>{g && (g.groups || []).length ? g.groups.map((x) => GROUPS[x] || x).join(" · ") : "Gym"}</b><span className="faint small">{short(k)}{g && g.start && g.end ? ` · ${mins(g.start, g.end)} min` : ""}{f && f.note ? ` · ${f.note}` : ""}</span></div>{f && f.v ? <span className="pill sm">{FEEL[f.v - 1]}</span> : <button className="pill sm" onClick={() => setSel(k)}>How was it?</button>}</li>)}</ul> : <Empty icon="flame">No gym days in the last two weeks yet.</Empty>}
+        {sessions.length ? <ul className="list">{sessions.map(([k, d, g, f]) => <li key={k}><div><b>{g && (g.groups || []).length ? g.groups.map((x) => GROUPS[x] || x).join(" · ") : "Gym"}</b>{g && (g.ex || []).length > 0 && <span className="small mute">{g.ex.map((e) => e.n).join(", ")}</span>}<span className="faint small">{short(k)}{g && g.start && g.end ? ` · ${mins(g.start, g.end)} min` : ""}{f && f.note ? ` · ${f.note}` : ""}</span></div>{f && f.v ? <span className="pill sm">{FEEL[f.v - 1]}</span> : <button className="pill sm" onClick={() => setSel(k)}>How was it?</button>}</li>)}</ul> : <Empty icon="flame">No gym days in the last two weeks yet.</Empty>}
       </Card>
       <DaySheet k={sel} onClose={() => setSel(null)} />
     </div>

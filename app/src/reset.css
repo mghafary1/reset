@@ -569,3 +569,30 @@
 @media(min-width:1024px){.rx .toast{bottom:30px}}
 .rx .gate{min-height:auto}
 .rx .restbtn.on{background:rgba(174,182,255,.18);color:var(--ink);border-color:rgba(174,182,255,.4)}
+
+/* ===== Gym: tap-to-pick exercises (Midnight Glass) ===== */
+.rx .gymday{border-top:0}
+.rx .mgroups{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:700px){.rx .mgroups{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.rx .mgroups button{min-height:44px;font-size:14px;font-weight:600}
+.rx .mgroups button.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:color-mix(in srgb,var(--c) 60%,transparent);color:var(--ink);box-shadow:0 0 16px -6px var(--c)}
+.rx .expick{margin-top:4px;padding:12px;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.rx .exsearch{width:100%;font-size:16px}
+.rx .extabs{display:flex;gap:6px;overflow-x:auto;margin:10px -2px 4px;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rx .extabs::-webkit-scrollbar{display:none}
+.rx .extabs button{flex:none;min-height:36px;padding:6px 13px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.rx .extabs button.on{color:var(--ink);background:rgba(174,182,255,.16);border-color:rgba(174,182,255,.45)}
+.rx .extabs button b{font-family:'Barlow Condensed',sans-serif;font-weight:600;color:var(--cream);font-size:14px}
+.rx .exlist{max-height:min(46vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px;margin-top:6px}
+@media(min-width:1024px){.rx .exlist{max-height:440px}}
+.rx .exsec+.exsec{margin-top:12px}
+.rx .exh{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--c);margin:2px 2px 7px}
+.rx .exchips{display:flex;flex-wrap:wrap;gap:7px}
+.rx .exchips button{min-height:38px;padding:7px 12px;border-radius:12px;font-size:14px;font-weight:500;text-align:left;line-height:1.25}
+.rx .exchips button.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:color-mix(in srgb,var(--c) 65%,transparent);color:var(--ink);font-weight:600}
+.rx .exadd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rx .exadd select{width:auto;min-height:38px}
+.rx .expicked{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.rx .expicked button{min-height:34px;padding:5px 10px;border-radius:99px;font-size:13.5px;font-weight:600;background:color-mix(in srgb,var(--c) 16%,transparent);border-color:color-mix(in srgb,var(--c) 45%,transparent);color:var(--ink)}
+.rx .expicked button i{font-style:normal;color:var(--mute);margin-left:2px}
+.rx .mgtext textarea{min-height:56px}

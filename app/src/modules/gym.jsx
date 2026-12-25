@@ -1,21 +1,16 @@
-// Gym: a week calendar. Tap a day to log start and finish time, which muscle groups, and what you did.
-// One entry per day, stored as gym/<date>. Saving ticks Gym for that day.
+// Gym: a week calendar. Tap a day to log start and finish time, which muscle groups, and the exercises you did
+// (tap them from the list, or type anything not listed).
+// One entry per day, stored as gym/<date>: { date, start, end, groups, ex: [{ g, n }], text: { group: notes } }.
+// Saving ticks Gym for that day. Exercises you add yourself are kept in settings/main.customEx.
 import { useState } from "react";
-import { useStore, live, update, remove, updateDay, gymWeek } from "../lib/store.js";
+import { useStore, live, update, remove, updateDay, gymWeek, settings } from "../lib/store.js";
 import { MAX_REST } from "../lib/config.js";
+import { GROUPS, gOf, EXERCISES } from "../lib/exercises.js";
 import { todayK, add, parse, nice, key } from "../lib/dates.js";
 import { Card, PageHead, Stats, Field, Empty, DeleteButton, toast } from "../ui/ui.jsx";
 
-// Muscle groups: [id, label, colour]. Add or rename here.
-export const GROUPS = [
-  ["chest", "Chest", "var(--ember)"],
-  ["shoulders", "Shoulders", "var(--plum)"],
-  ["triceps", "Triceps", "var(--blue)"],
-  ["biceps", "Biceps", "var(--teal)"],
-  ["back", "Back", "var(--forest)"],
-  ["legs", "Legs", "var(--ochre)"]
-];
-const gOf = (id) => GROUPS.find((g) => g[0] === id) || [id, id, "var(--mute)"];
+// Muscle groups and the exercise library live in lib/exercises.js.
+export { GROUPS };
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** Monday of the week that holds date k. */
@@ -31,16 +26,72 @@ function entryFor(S, k) {
   return old ? old[1] : null;
 }
 
+/** Tap-to-pick exercise list: search, group tabs, and add your own. */
+function Picker({ f, pick, has }) {
+  const { S } = useStore(); const custom = settings(S).customEx || {};
+  const [q, setQ] = useState(""); const [tab, setTab] = useState(() => f.groups[0] || "all");
+  const lib = (g) => { const base = EXERCISES[g] || []; return [...base, ...(custom[g] || []).filter((n) => !base.includes(n))]; };
+  const needle = q.trim().toLowerCase();
+  const sections = (needle || tab === "all" ? GROUPS : GROUPS.filter(([g]) => g === tab))
+    .map(([g, l, c]) => [g, l, c, lib(g).filter((n) => !needle || n.toLowerCase().includes(needle))])
+    .filter((x) => x[3].length);
+  const exact = needle && GROUPS.some(([g]) => lib(g).some((n) => n.toLowerCase() === needle));
+  const [addTo, setAddTo] = useState("");
+  const addG = addTo || (tab !== "all" ? tab : f.groups[0] || "full");
+  const addOwn = () => {
+    const n = q.trim(); if (!n) return;
+    update("settings", "main", (x) => { const c = { ...(x.customEx || {}) }; c[addG] = [...new Set([...(c[addG] || []), n])]; x.customEx = c; });
+    if (!has(addG, n)) pick(addG, n);
+    setQ(""); toast(`Added ${n} to ${gOf(addG)[1]}.`);
+  };
+  const count = (g) => (f.ex || []).filter((e) => e.g === g).length;
+  return (
+    <div className="expick">
+      <input type="search" className="exsearch" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises" aria-label="Search exercises" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (needle && !exact) addOwn(); } }} />
+      {!needle && (
+        <div className="extabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === "all"} className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>All</button>
+          {GROUPS.map(([g, l, c]) => <button type="button" role="tab" key={g} aria-selected={tab === g} className={tab === g ? "on" : ""} style={{ "--c": c }} onClick={() => setTab(g)}>{l}{count(g) ? <b>{count(g)}</b> : null}</button>)}
+        </div>
+      )}
+      <div className="exlist">
+        {sections.map(([g, l, c, names]) => (
+          <div key={g} className="exsec" style={{ "--c": c }}>
+            {(needle || tab === "all") && <div className="exh">{l}</div>}
+            <div className="exchips">{names.map((n) => { const on = has(g, n); return <button type="button" key={n} className={on ? "on" : ""} aria-pressed={on} onClick={() => pick(g, n)}>{on ? "✓ " : ""}{n}</button>; })}</div>
+          </div>
+        ))}
+        {needle && !sections.length && <p className="mute" style={{ margin: "4px 2px" }}>Nothing on the list matches.</p>}
+      </div>
+      {needle && !exact && (
+        <div className="exadd">
+          <button type="button" className="sel-sm" onClick={addOwn}>+ Add "{q.trim()}"</button>
+          <span className="mute">to</span>
+          <select value={addG} onChange={(e) => setAddTo(e.target.value)} aria-label="Muscle group for the new exercise">{GROUPS.map(([g, l]) => <option key={g} value={g}>{l}</option>)}</select>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DayEditor({ k, onClose }) {
   const { S } = useStore(); const cur = S.gym[k] && !S.gym[k].del ? S.gym[k] : null;
   const legacy = !cur ? entryFor(S, k) : null;
-  const [f, setF] = useState(() => ({ start: "", end: "", groups: [], text: {}, ...(cur || {}) }));
-  const toggle = (g) => setF((x) => ({ ...x, groups: x.groups.includes(g) ? x.groups.filter((y) => y !== g) : [...x.groups, g] }));
+  const [f, setF] = useState(() => ({ start: "", end: "", groups: [], ex: [], text: {}, ...(cur || {}) }));
+  // Turning a group off also drops the exercises picked under it.
+  const toggle = (g) => setF((x) => x.groups.includes(g) ? { ...x, groups: x.groups.filter((y) => y !== g), ex: (x.ex || []).filter((e) => e.g !== g) } : { ...x, groups: [...x.groups, g] });
+  const has = (g, n) => (f.ex || []).some((e) => e.g === g && e.n === n);
+  // Picking an exercise also turns its muscle group on.
+  const pick = (g, n) => setF((x) => {
+    const cur = x.ex || []; const on = cur.some((e) => e.g === g && e.n === n);
+    return { ...x, ex: on ? cur.filter((e) => !(e.g === g && e.n === n)) : [...cur, { g, n }], groups: on || x.groups.includes(g) ? x.groups : [...x.groups, g] };
+  });
   const save = (e) => {
     e.preventDefault();
-    if (!f.groups.length && !f.start && !f.end) return toast("Pick at least one muscle group.");
+    if (!f.groups.length && !f.start && !f.end) return toast("Pick an exercise or a muscle group.");
     const text = Object.fromEntries(Object.entries(f.text || {}).filter(([g, v]) => f.groups.includes(g) && v.trim()));
-    update("gym", k, (x) => Object.assign(x, { date: k, start: f.start, end: f.end, groups: f.groups, text }));
+    const ex = (f.ex || []).filter((e) => f.groups.includes(e.g));
+    update("gym", k, (x) => Object.assign(x, { date: k, start: f.start, end: f.end, groups: f.groups, ex, text }));
     updateDay(k, (d) => { d.checks = { ...(d.checks || {}), gym: true }; });
     toast(`Saved. Gym ticked for ${k === todayK() ? "today" : nice(k)}.`); onClose();
   };
@@ -55,13 +106,19 @@ function DayEditor({ k, onClose }) {
       {f.start && f.end && <p className="mute" style={{ margin: "8px 2px 0" }}>{dur(mins(f.start, f.end))} session</p>}
       <div className="fld"><span>What did you train?</span></div>
       <div className="mgroups">{GROUPS.map(([g, l, c]) => <button type="button" key={g} className={f.groups.includes(g) ? "on" : ""} style={{ "--c": c }} onClick={() => toggle(g)} aria-pressed={f.groups.includes(g)}>{l}</button>)}</div>
-      {GROUPS.filter(([g]) => f.groups.includes(g)).map(([g, l, c]) => (
-        <div className="mgtext" key={g} style={{ "--c": c }}>
-          <label><span>{l}</span>
-            <textarea value={(f.text || {})[g] || ""} onChange={(e) => setF({ ...f, text: { ...(f.text || {}), [g]: e.target.value } })} placeholder={{ chest: "Bench press 4x8 185\nIncline DB 3x10 60", shoulders: "OHP 4x8\nLateral raises 3x15", triceps: "Pushdowns 3x12\nSkull crushers 3x10", biceps: "Barbell curl 3x10\nHammer curls 3x12", back: "Deadlift 3x5\nLat pulldown 4x10", legs: "Squat 4x8\nLeg press 3x12" }[g]} rows={3} />
-          </label>
-        </div>
-      ))}
+      <div className="fld"><span>Exercises <em className="mute" style={{ fontStyle: "normal", fontWeight: 500 }}>· tap the ones you did</em></span></div>
+      <Picker f={f} pick={pick} has={has} />
+      {GROUPS.filter(([g]) => f.groups.includes(g)).map(([g, l, c]) => {
+        const mine = (f.ex || []).filter((e) => e.g === g);
+        return (
+          <div className="mgtext" key={g} style={{ "--c": c }}>
+            <label><span>{l}{mine.length ? ` · ${mine.length}` : ""}</span>
+              {mine.length > 0 && <div className="expicked">{mine.map((e) => <button type="button" key={e.n} onClick={() => pick(g, e.n)} aria-label={`Remove ${e.n}`}>{e.n} <i>×</i></button>)}</div>}
+              <textarea value={(f.text || {})[g] || ""} onChange={(e) => setF({ ...f, text: { ...(f.text || {}), [g]: e.target.value } })} placeholder="Sets, weights, notes, or anything not on the list (optional)" rows={2} />
+            </label>
+          </div>
+        );
+      })}
       {legacy && <p className="mute" style={{ fontSize: 13 }}>There's an older log for this day ({legacy.type}). Saving here adds the new-style entry.</p>}
       <div className="row sp" style={{ marginTop: 14 }}>
         {cur ? <DeleteButton onDelete={() => { remove("gym", k); toast("Removed"); onClose(); }} /> : <span />}
@@ -120,7 +177,7 @@ export default function Gym() {
             <button key={g.date} className="ent gent" onClick={() => { setWk(monday(g.date)); setOpen(g.date); window.scrollTo(0, 0); }}>
               <div className="row sp"><h3>{nice(g.date)}</h3><span className="mute">{g.start && g.end ? `${ampm(g.start)} – ${ampm(g.end)} · ${dur(mins(g.start, g.end))}` : ""}</span></div>
               <div className="row" style={{ gap: 6, margin: "6px 0" }}>{(g.groups || []).map((x) => <span key={x} className="gchip" style={{ "--c": gOf(x)[2] }}>{gOf(x)[1]}</span>)}</div>
-              {Object.entries(g.text || {}).map(([x, v]) => <p key={x} className="gtext"><b>{gOf(x)[1]}:</b> {v.split("\n").filter(Boolean).join(" · ")}</p>)}
+              {(g.groups || []).map((x) => { const names = (g.ex || []).filter((e) => e.g === x).map((e) => e.n); const note = ((g.text || {})[x] || "").split("\n").filter(Boolean).join(" · "); return names.length || note ? <p key={x} className="gtext"><b>{gOf(x)[1]}:</b> {[names.join(", "), note].filter(Boolean).join(" · ")}</p> : null; })}
             </button>
           )) : <Empty>No sessions yet. Tap today on the calendar to log one.</Empty>}
         </Card>
