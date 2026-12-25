@@ -1,6 +1,6 @@
 /* Scoped to .cx. Edit this file directly. */
 .cx {
-  --bg: #04050a; --bg2: #0a0c1c;
+  --bg: #10163a; --bg2: #161d48;
   --text: #e9eaf3; --mute: rgba(233, 234, 243, .58); --faint: rgba(233, 234, 243, .36);
   --line: rgba(255, 255, 255, .065); --line2: rgba(255, 255, 255, .12);
   --acc: #aeb6ff; --acc2: #7d87ff; --gold: #efe2b6; --ok: #7fd8a6; --bad: #ff7a85; --warn: #f5b860;

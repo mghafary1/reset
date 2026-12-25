@@ -537,7 +537,7 @@
 
 /* ===== Midnight Glass for Reset's pages ===== */
 .rx.rx{
-  --paper:#04050a;--dots:transparent;--card:rgba(255,255,255,.035);--ink:#e9eaf3;--mute:rgba(233,234,243,.58);--line:rgba(255,255,255,.075);--fill:rgba(255,255,255,.04);
+  --paper:#10163a;--dots:transparent;--card:rgba(255,255,255,.035);--ink:#e9eaf3;--mute:rgba(233,234,243,.58);--line:rgba(255,255,255,.075);--fill:rgba(255,255,255,.04);
   --forest:#aeb6ff;--forest2:rgba(174,182,255,.12);--ember:#efe2b6;--ochre:#e7c27a;--plum:#c79bff;--blue:#8fb8ff;--teal:#7fd8c4;--rose:#ff94a8;
   --cream:#efe2b6;--faint:rgba(233,234,243,.36);
   --shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -40px #000;
@@ -564,7 +564,7 @@
 .rx .md{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1)}
 .rx .md.kept{background:var(--cream);border-color:var(--cream);color:#16140c;box-shadow:0 0 14px -3px rgba(239,226,182,.7)}
 .rx .md.part{background:conic-gradient(rgba(174,182,255,.55) var(--p),rgba(255,255,255,.03) 0);border-color:rgba(174,182,255,.5)}
-.rx .md.today{box-shadow:0 0 0 3px #04050a,0 0 0 4.5px var(--cream)}
+.rx .md.today{box-shadow:0 0 0 3px #10163a,0 0 0 4.5px var(--cream)}
 .rx .toast{background:rgba(28,32,70,.94);color:var(--ink);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px)}
 @media(min-width:1024px){.rx .toast{bottom:30px}}
 .rx .gate{min-height:auto}
