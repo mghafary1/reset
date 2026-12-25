@@ -1,7 +1,8 @@
 /* Reset · Midnight Glass. The app shell: background, sidebar (computer), header and tab rows (phone). */
 :root { --sh-t: #e9eaf3; --sh-m: rgba(233, 234, 243, .58); --sh-f: rgba(233, 234, 243, .36); --sh-cream: #efe2b6; --sh-ice: #aeb6ff; --sh-e: cubic-bezier(.2, .8, .2, 1); color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: #10163a; color: var(--sh-t); font: 450 15px/1.45 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+html { background: #10163a; }
+html, body { margin: 0; color: var(--sh-t); font: 450 15px/1.45 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
 body { min-height: 100dvh; overflow-x: clip; }
 a { color: var(--sh-ice); }
 
