@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Option A · Midnight Glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--t:#e9eaf3;--m:rgba(233,234,243,.56);--f:rgba(233,234,243,.34);--h:rgba(255,255,255,.075);--cream:#efe2b6;--ice:#aeb6ff;--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#04050a;color:var(--t);font:450 14.5px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(90% 55% at 50% -12%,rgba(74,86,230,.42),transparent 62%),
+ radial-gradient(60% 40% at 105% 40%,rgba(120,70,220,.14),transparent 60%),
+ radial-gradient(50% 35% at -10% 85%,rgba(60,120,220,.10),transparent 60%),#04050a}
+.bg::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.w{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:4px 4px 18px}
+.top small{font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--f)}
+.top h1{font:500 26px/1.1 Inter;letter-spacing:-.025em;margin-top:8px}
+.top h1 span{color:var(--m)}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#2a2f55,#121426);border:1px solid var(--h);display:grid;place-items:center;font:600 13px Inter;color:var(--cream)}
+nav{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);margin-bottom:14px;overflow:auto;scrollbar-width:none;position:sticky;top:10px;z-index:5;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+nav b{flex:none;padding:7px 12px;border-radius:10px;font:500 12.5px Inter;color:var(--m);white-space:nowrap}
+nav b.on{background:var(--cream);color:#16140c;box-shadow:0 0 22px -6px rgba(239,226,182,.7)}
+.c{position:relative;border-radius:20px;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));border:1px solid rgba(255,255,255,.065);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -40px #000;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);margin-bottom:10px;opacity:0;transform:translateY(10px);animation:in .7s var(--e) forwards}
+.c::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(174,182,255,.35),transparent 30%,transparent 70%,rgba(174,182,255,.12));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+@keyframes in{to{opacity:1;transform:none}}
+.l{display:flex;align-items:center;gap:8px;font:500 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--f);margin-bottom:14px}
+.l i{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:rgba(174,182,255,.1);border:1px solid rgba(174,182,255,.18);color:var(--ice);font-style:normal;font-size:9px}
+.l em{margin-left:auto;font-style:normal;letter-spacing:.06em;text-transform:none;font-family:Inter;font-size:11.5px}
+.hero{display:flex;gap:18px;align-items:center}
+.ring{position:relative;width:112px;height:112px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring .v{stroke-dasharray:314;stroke-dashoffset:314;animation:dr 1.6s .3s var(--e) forwards;filter:drop-shadow(0 0 6px rgba(174,182,255,.7))}
+@keyframes dr{to{stroke-dashoffset:176}}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.n{font:600 40px/.9 'Barlow Condensed',sans-serif;color:var(--cream);letter-spacing:-.01em}
+.n small{font-size:.45em;color:var(--m);margin-left:1px}
+.u{font:500 9px 'JetBrains Mono';letter-spacing:.2em;color:var(--f);margin-top:6px}
+.hero h2{font:500 18px/1.3 Inter;letter-spacing:-.015em}
+.hero p{color:var(--m);font-size:12.5px;margin-top:8px}
+.chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.chip{font:500 11.5px Inter;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.09);color:var(--m)}
+.chip.a{color:var(--ice);border-color:rgba(174,182,255,.3);background:rgba(174,182,255,.07)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.05);cursor:pointer}
+.row:first-of-type{border-top:0}
+.cb{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);display:grid;place-items:center;transition:all .35s var(--e);flex:none}
+.cb svg{opacity:0;transform:scale(.5);transition:all .35s var(--e)}
+.row.on .cb{background:var(--cream);border-color:var(--cream);box-shadow:0 0 0 4px rgba(239,226,182,.08),0 0 14px rgba(239,226,182,.5)}
+.row.on .cb svg{opacity:1;transform:none}
+.row span{flex:1;font-weight:500;font-size:14.5px;transition:color .3s}
+.row.on span{color:var(--f);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.2)}
+.st{display:flex;gap:3px}.st i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.12)}.st i.o{background:var(--ice);box-shadow:0 0 6px var(--ice)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2 .c{margin:0}
+.big{font:600 34px/1 'Barlow Condensed';color:var(--cream)}
+.big small{font-size:.5em;color:var(--m)}
+.sub{font-size:11.5px;color:var(--f);margin-top:6px}
+.bars{display:flex;gap:3px;margin-top:12px}.bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.08)}.bars i.o{background:linear-gradient(90deg,#8d96ff,#c9ceff)}
+.ci{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;padding:6px 0}
+.ci>span{font:500 9px 'JetBrains Mono';letter-spacing:.18em;color:var(--f)}
+.ci b{font:500 12px Inter;color:var(--cream)}
+.sl{position:relative;height:28px;display:flex;align-items:center;cursor:pointer}
+.sl .tr{position:absolute;left:0;right:0;height:3px;border-radius:2px;background:rgba(255,255,255,.08)}
+.sl .fi{position:absolute;left:0;height:3px;border-radius:2px;background:linear-gradient(90deg,#6f79ff,#c6cbff);transition:width .5s var(--e)}
+.sl .kn{position:absolute;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(174,182,255,.18),0 0 14px rgba(174,182,255,.8);transition:left .5s var(--e)}
+.ta{width:100%;min-height:58px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px;color:var(--t);font:450 14px Inter;resize:none;outline:none}
+.ta::placeholder{color:var(--f)}
+.ln{display:flex;gap:12px;margin-top:10px;font-size:12.5px;color:var(--m)}.ln b{font:500 9.5px 'JetBrains Mono';letter-spacing:.12em;color:var(--f);width:44px;padding-top:2px}
+.ton{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ton p{color:var(--m);font-size:13px}
+.btn{flex:none;font:500 12.5px Inter;padding:9px 14px;border-radius:12px;color:#0d0f24;background:linear-gradient(180deg,#d6daff,#9ea6ff);box-shadow:0 8px 24px -8px rgba(158,166,255,.8)}
+</style></head><body><div class="bg"></div><div class="w">
+<div class="top"><div><small>Thursday · Dec 25</small><h1>Good afternoon,<br><span>Masoud.</span></h1></div><div class="av">M</div></div>
+<nav><b class="on">Today</b><b>2027</b><b>Money</b><b>Career</b><b>Trading</b><b>Body</b><b>Mind</b><b>People</b><b>Reset</b></nav>
+
+<div class="c" style="animation-delay:.05s"><div class="l"><i>◎</i>Today is about<em>Reset day 14 / 30</em></div>
+<div class="hero"><div class="ring"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"/><circle class="v" cx="56" cy="56" r="50" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/><defs><linearGradient id="g"><stop offset="0" stop-color="#7d87ff"/><stop offset="1" stop-color="#e3e6ff"/></linearGradient></defs></svg><div><span class="n">44<small>%</small></span><span class="u">DONE</span></div></div>
+<div><h2>Ship two applications, then study the NY open.</h2><p>4 of 9 things done</p><div class="chips"><span class="chip a">Career</span><span class="chip">Trading</span></div></div></div></div>
+
+<div class="c" style="animation-delay:.12s"><div class="l"><i>✦</i>Focus<em>3 things</em></div>
+<div class="row on"><div class="cb"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16140c" stroke-width="3.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span>Finish a cover letter</span><div class="st"><i class="o"></i><i class="o"></i><i class="o"></i></div></div>
+<div class="row"><div class="cb"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16140c" stroke-width="3.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span>Backtest 10 NY sessions</span><div class="st"><i class="o"></i><i></i><i></i></div></div>
+<div class="row"><div class="cb"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16140c" stroke-width="3.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span>Call home</span><div class="st"><i class="o"></i><i class="o"></i><i></i></div></div></div>
+
+<div class="g2">
+<div class="c" style="animation-delay:.18s"><div class="l"><i>↻</i>Reset</div><div class="big">3<small>/5</small></div><div class="sub">minimums kept</div><div class="bars"><i class="o"></i><i class="o"></i><i class="o"></i><i></i><i></i></div></div>
+<div class="c" style="animation-delay:.22s"><div class="l"><i>⌁</i>Trading</div><div class="big">−$120</div><div class="sub">of a $300 daily limit</div><div class="bars"><i class="o"></i><i class="o"></i><i></i><i></i><i></i></div></div>
+</div><div style="height:10px"></div>
+
+<div class="c" style="animation-delay:.28s"><div class="l"><i>♡</i>Check-in</div>
+<div class="ci"><span>MOOD</span><div class="sl" data-v="4"><div class="tr"></div><div class="fi"></div><div class="kn"></div></div><b>Good</b></div>
+<div class="ci"><span>ENERGY</span><div class="sl" data-v="3"><div class="tr"></div><div class="fi"></div><div class="kn"></div></div><b>Steady</b></div></div>
+
+<div class="c" style="animation-delay:.34s"><div class="l"><i>✎</i>One line a day</div>
+<textarea class="ta" placeholder="What's worth remembering about today?"></textarea>
+<div class="ln"><b>WED 24</b>Good gym session, slept well.</div><div class="ln"><b>TUE 23</b>Hard day, but I got through it.</div></div>
+
+<div class="c" style="animation-delay:.4s"><div class="l"><i>☾</i>Tonight</div><div class="ton"><p>Give tomorrow a direction before bed.</p><span class="btn">Plan tomorrow</span></div></div>
+</div>
+<script>
+const W=["Low","Meh","Okay","Good","Great"],E=["Drained","Tired","Steady","Strong","Charged"];
+document.querySelectorAll(".row").forEach(r=>r.onclick=()=>r.classList.toggle("on"));
+document.querySelectorAll(".sl").forEach((s,j)=>{const set=v=>{s.dataset.v=v;const p=(v-1)/4*100;s.querySelector(".fi").style.width=p+"%";s.querySelector(".kn").style.left=p+"%";s.parentNode.querySelector("b").textContent=(j?E:W)[v-1]};set(+s.dataset.v);s.onclick=e=>{const r=s.getBoundingClientRect();set(Math.max(1,Math.min(5,Math.round((e.clientX-r.left)/r.width*4)+1)))}});
+</script></body></html>

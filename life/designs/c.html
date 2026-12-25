@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Option C · Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--t:#f2f0eb;--m:#8d8a84;--f:#55534f;--ln:#1f1e1c;--sig:#ff5b1f;--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--t);font:400 14.5px/1.45 'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 60px}
+.mono{font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--m)}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sig);margin-right:8px;box-shadow:0 0 10px var(--sig);animation:bl 2.4s infinite}
+@keyframes bl{50%{opacity:.25}}
+nav{display:flex;gap:16px;overflow:auto;scrollbar-width:none;padding:12px 0;border-bottom:1px solid var(--ln)}
+nav b{flex:none;font:500 12.5px 'Space Grotesk';color:var(--f);white-space:nowrap}
+nav b.on{color:var(--t)}
+nav b.on::before{content:"● ";color:var(--sig);font-size:9px;vertical-align:2px}
+.sec{border-bottom:1px solid var(--ln);padding:18px 0;opacity:0;animation:in .6s var(--e) forwards}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:end}
+.huge{font:900 112px/.82 Doto,'JetBrains Mono',monospace;letter-spacing:-.04em;color:var(--t)}
+.huge sup{font-size:.32em;color:var(--sig);vertical-align:top;margin-left:4px;line-height:1.6}
+.side{text-align:right}
+.side .d{font:700 44px/.9 Doto,monospace;color:var(--m)}
+.seg{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:18px}
+.seg i{height:22px;border-radius:2px;background:#1a1918;transform:scaleY(.3);animation:up .5s var(--e) forwards}
+.seg i.o{background:var(--t)}.seg i.s{background:var(--sig);box-shadow:0 0 10px rgba(255,91,31,.6)}
+@keyframes up{to{transform:none}}
+.lab{display:flex;justify-content:space-between;margin-top:8px}
+.dir{font:500 22px/1.2 'Space Grotesk';letter-spacing:-.02em;margin-top:2px}
+.dir em{font-style:normal;color:var(--sig)}
+.it{display:grid;grid-template-columns:34px 1fr auto;align-items:center;padding:13px 0;border-top:1px solid var(--ln);cursor:pointer}
+.it:first-of-type{border-top:0}
+.it .no{font:500 11px 'JetBrains Mono';color:var(--f)}
+.it span{font:500 16px 'Space Grotesk';transition:color .3s}
+.box{width:22px;height:22px;border:1.5px solid #3a3936;border-radius:4px;position:relative;transition:all .3s var(--e)}
+.box::after{content:"";position:absolute;inset:4px;background:var(--sig);border-radius:1px;transform:scale(0);transition:transform .3s var(--e)}
+.it.on .box{border-color:var(--sig)}.it.on .box::after{transform:scale(1)}
+.it.on span{color:var(--f);text-decoration:line-through}
+.g2{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--ln)}
+.g2>div{padding:18px 0;opacity:0;animation:in .6s var(--e) forwards}
+.g2>div+div{border-left:1px solid var(--ln);padding-left:16px}
+.num{font:700 46px/.9 Doto,monospace;margin:10px 0 6px}
+.num.sig{color:var(--sig)}
+.meter{display:flex;gap:2px;margin-top:10px}.meter i{flex:1;height:8px;background:#1a1918}.meter i.o{background:var(--t)}.meter i.s{background:var(--sig)}
+.sc{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:10px;padding:8px 0}
+.pick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;cursor:pointer}
+.pick i{height:26px;background:#161514;border:1px solid #262523;border-radius:3px;transition:all .25s var(--e)}
+.pick i.o{background:var(--t);border-color:var(--t)}
+.sc b{font:500 12px 'Space Grotesk';text-align:right}
+.in{display:flex;align-items:center;gap:8px;border:1px solid #2a2927;border-radius:6px;padding:13px 12px;font:400 15px 'Space Grotesk';color:var(--f)}
+.in::after{content:"";width:8px;height:17px;background:var(--sig);animation:bl 1s steps(1) infinite}
+.log{margin-top:12px;display:grid;gap:7px}.log div{display:grid;grid-template-columns:54px 1fr;font-size:13px;color:var(--m)}
+.cta{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding:16px;border:1px solid var(--sig);border-radius:8px;background:rgba(255,91,31,.06)}
+.cta b{font:500 15px 'Space Grotesk'}
+.cta span{font:500 11px 'JetBrains Mono';color:var(--sig);letter-spacing:.1em}
+</style></head><body><div class="w">
+<div class="top"><span class="mono"><span class="dot"></span>Compass</span><span class="mono">Thu 25.12.26</span></div>
+<nav><b class="on">Today</b><b>2027</b><b>Money</b><b>Career</b><b>Trading</b><b>Body</b><b>Mind</b><b>People</b><b>Reset</b></nav>
+
+<div class="sec" style="animation-delay:.05s"><div class="hd"><span class="mono">Today · done</span><span class="mono">Reset</span></div>
+<div class="hero"><div class="huge">44<sup>%</sup></div><div class="side"><div class="d">14</div><span class="mono">of 30</span></div></div>
+<div class="seg" id="seg"></div><div class="lab"><span class="mono">Dec 12</span><span class="mono">Jan 10</span></div></div>
+
+<div class="sec" style="animation-delay:.12s"><span class="mono">Today is about</span><p class="dir">Ship two applications, <em>then study the NY open.</em></p></div>
+
+<div class="sec" style="animation-delay:.18s"><div class="hd"><span class="mono">Focus</span><span class="mono">1 / 3</span></div>
+<div class="it on"><span class="no">01</span><span>Finish a cover letter</span><div class="box"></div></div>
+<div class="it"><span class="no">02</span><span>Backtest 10 NY sessions</span><div class="box"></div></div>
+<div class="it"><span class="no">03</span><span>Call home</span><div class="box"></div></div></div>
+
+<div class="g2"><div style="animation-delay:.24s"><span class="mono">Reset</span><div class="num">3/5</div><span class="mono" style="color:var(--f)">minimums</span><div class="meter"><i class="o"></i><i class="o"></i><i class="o"></i><i></i><i></i></div></div>
+<div style="animation-delay:.28s"><span class="mono">Trading</span><div class="num sig">-120</div><span class="mono" style="color:var(--f)">of $300 limit</span><div class="meter"><i class="s"></i><i class="s"></i><i></i><i></i><i></i></div></div></div>
+
+<div class="sec" style="animation-delay:.32s"><div class="hd"><span class="mono">Check-in</span></div>
+<div class="sc"><span class="mono">Mood</span><div class="pick" data-v="4"><i></i><i></i><i></i><i></i><i></i></div><b>Good</b></div>
+<div class="sc"><span class="mono">Energy</span><div class="pick" data-v="3"><i></i><i></i><i></i><i></i><i></i></div><b>Steady</b></div></div>
+
+<div class="sec" style="animation-delay:.38s"><div class="hd"><span class="mono">One line a day</span></div><div class="in">What's worth remembering?</div>
+<div class="log"><div><span class="mono">Wed</span>Good gym session, slept well.</div><div><span class="mono">Tue</span>Hard day, but I got through it.</div></div></div>
+
+<div class="sec" style="animation-delay:.44s;border:0"><div class="cta"><b>Plan tomorrow</b><span>TONIGHT →</span></div></div>
+</div>
+<script>
+const s=document.getElementById("seg");for(let i=1;i<=30;i++){const e=document.createElement("i");if(i<14)e.className="o";if(i==14)e.className="s";e.style.animationDelay=(0.2+i*0.025)+"s";s.appendChild(e)}
+document.querySelectorAll(".it").forEach(r=>r.onclick=()=>r.classList.toggle("on"));
+const W=["Low","Meh","Okay","Good","Great"],E=["Drained","Tired","Steady","Strong","Charged"];
+document.querySelectorAll(".pick").forEach((p,j)=>{const set=v=>{[...p.children].forEach((c,i)=>c.classList.toggle("o",i<v));p.parentNode.querySelector("b").textContent=(j?E:W)[v-1]};set(+p.dataset.v);[...p.children].forEach((c,i)=>c.onclick=()=>set(i+1))});
+</script></body></html>
