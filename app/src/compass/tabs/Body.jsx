@@ -6,6 +6,7 @@ import { Card, Ring, Icon, Dots, Sheet, Empty, Bars, BufInput, CountUp } from ".
 
 const FEEL = ["Drained", "Heavy", "Okay", "Good", "Strong"];
 import { GROUP_LABEL as GROUPS } from "../../lib/exercises.js";
+import { DayEditor } from "../../modules/gym.jsx";
 const gymOn = (R, k) => { const g = (R.gym || {})[k]; if (g && !g.del) return g; return Object.values(R.gym || {}).find((x) => x && !x.del && x.date === k) || null; };
 const mins = (a, b) => { if (!a || !b) return 0; const [h1, m1] = a.split(":").map(Number), [h2, m2] = b.split(":").map(Number); let d = h2 * 60 + m2 - (h1 * 60 + m1); if (d < 0) d += 1440; return d; };
 
@@ -22,9 +23,7 @@ function DaySheet({ k, onClose }) {
         </div>
         <div className="ci"><span>Felt</span><Dots value={f.v || 0} onChange={(v) => update("feel", k, (x) => { x.v = v; })} labels={FEEL} /><b>{f.v ? FEEL[f.v - 1] : "–"}</b></div>
         <BufInput area value={f.note || ""} placeholder="A word on the session (optional)" onSave={(v) => update("feel", k, (x) => { x.note = v; })} rows={2} />
-        {g ? <div className="small mute"><p style={{ margin: 0 }}>Logged: {(g.groups || []).map((x) => GROUPS[x] || x).join(", ") || "session"}{g.start && g.end ? ` · ${mins(g.start, g.end)} min` : ""}</p>{(g.ex || []).length > 0 && <p style={{ margin: "4px 0 0" }}>{g.ex.map((e) => e.n).join(" · ")}</p>}</div> : <p className="faint small">Pick the exercises you did in the Gym log.</p>}
-        <a className="btn ghost full" href="#gym" onClick={onClose}>{g ? "Edit in Gym log" : "Log exercises"}</a>
-        <button className="btn full" onClick={onClose}>Done</button>
+        {d.checks.rest ? <button className="btn ghost full" onClick={onClose}>Done</button> : <div className="rx bodygym"><DayEditor key={k} k={k} bare onClose={onClose} /></div>}
       </div>
     </Sheet>
   );
@@ -48,7 +47,7 @@ export default function Body() {
             <button key={k} className={`d7 ${d.checks.gym ? "gym" : d.checks.rest ? "rest" : ""} ${k === t ? "now" : ""} ${k > t ? "fut" : ""}`} onClick={() => setSel(k)} aria-label={`${nice(k)}${d.checks.gym ? ", gym" : d.checks.rest ? ", rest" : ""}`}>
               <span>{dow(k)[0]}</span><i>{d.checks.gym ? <Icon n="check" s={14} w={2.6} /> : d.checks.rest ? <Icon n="moon" s={12} /> : ""}</i><em style={{ opacity: f && f.v ? 1 : 0 }}>{f && f.v ? FEEL[f.v - 1] : "·"}</em>
             </button>); })}</div>
-          <span className="faint small">Tap a day to mark it and note how you felt. {monthCount ? `${monthCount} gym day${monthCount > 1 ? "s" : ""} this month.` : ""}</span>
+          <span className="faint small">Tap a day to pick the exercises you did. {monthCount ? `${monthCount} gym day${monthCount > 1 ? "s" : ""} this month.` : ""}</span>
         </div>
       </Card>
       <Card label="How you've felt" icon="heart" span={5} delay={80}>

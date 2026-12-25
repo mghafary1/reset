@@ -74,10 +74,11 @@ function Picker({ f, pick, has }) {
   );
 }
 
-function DayEditor({ k, onClose }) {
+/** One day's gym entry. bare: no card frame or header (used inside Body's day sheet). */
+export function DayEditor({ k, onClose, bare }) {
   const { S } = useStore(); const cur = S.gym[k] && !S.gym[k].del ? S.gym[k] : null;
   const legacy = !cur ? entryFor(S, k) : null;
-  const [f, setF] = useState(() => ({ start: "", end: "", groups: [], ex: [], text: {}, ...(cur || {}) }));
+  const [f, setF] = useState(() => { const c = cur || {}; return { start: c.start || "", end: c.end || "", groups: c.groups || [], ex: c.ex || [], text: c.text || {} }; });
   // Turning a group off also drops the exercises picked under it.
   const toggle = (g) => setF((x) => x.groups.includes(g) ? { ...x, groups: x.groups.filter((y) => y !== g), ex: (x.ex || []).filter((e) => e.g !== g) } : { ...x, groups: [...x.groups, g] });
   const has = (g, n) => (f.ex || []).some((e) => e.g === g && e.n === n);
@@ -97,8 +98,8 @@ function DayEditor({ k, onClose }) {
   };
   const now = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
   return (
-    <form className="card gymday" onSubmit={save}>
-      <div className="ch"><h2>{nice(k, true)}</h2><button type="button" className="ghost" onClick={onClose}>Close</button></div>
+    <form className={bare ? "gymday bare" : "card gymday"} onSubmit={save}>
+      {!bare && <div className="ch"><h2>{nice(k, true)}</h2><button type="button" className="ghost" onClick={onClose}>Close</button></div>}
       <div className="g2">
         <Field label="Start"><div className="row" style={{ flexWrap: "nowrap", gap: 6 }}><input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /><button type="button" className="sel-sm" onClick={() => setF({ ...f, start: now() })}>Now</button></div></Field>
         <Field label="Finish"><div className="row" style={{ flexWrap: "nowrap", gap: 6 }}><input type="time" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} /><button type="button" className="sel-sm" onClick={() => setF({ ...f, end: now() })}>Now</button></div></Field>
