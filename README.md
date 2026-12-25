@@ -38,3 +38,9 @@ npm run build    # rebuild the site in the repo root, then commit and push
 1. Make `app/src/modules/thing.jsx` that exports a page component.
 2. Add one line to `app/src/modules/index.js`.
 3. If it stores data, add its collection name to `COLLECTIONS` in `app/src/lib/store.js`.
+
+## Dec 25, 2026: one app
+Reset now holds the life sections (Today, 2027, Money, Career, Trading, Body, Mind, People) in app/src/compass, with the 30-day reset as one section, all in the Midnight Glass look.
+- Styles: app/src/shell.css (shell), app/src/reset.css (Reset pages, scoped to .rx), app/src/compass/compass.css (life sections, scoped to .cx).
+- Life-section data: Supabase table life_state (see compass/setup.sql). Reset's data: reset_state as before.
+- The old version is served at /classic/, and the branch classic-backup holds the code from before the merge.

@@ -30,7 +30,7 @@ try { const v = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (v) 
 let meta = { user: null, status: "", ready: false };
 const listeners = new Set();
 const emit = () => listeners.forEach((l) => l());
-const subscribe = (l) => (listeners.add(l), () => listeners.delete(l));
+export const subscribe = (l) => (listeners.add(l), () => listeners.delete(l));
 let snap = { S, meta };
 function commit(nextS, nextMeta) {
   if (nextS) S = nextS; if (nextMeta) meta = { ...meta, ...nextMeta };
@@ -38,6 +38,7 @@ function commit(nextS, nextMeta) {
 }
 function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {} queue(); }
 
+export const getMeta = () => meta;
 /** Current data, outside React. */
 export const getS = () => S;
 
@@ -80,6 +81,8 @@ export const settings = (S) => S.settings.main || {};
 let client = null, timer = null, busy = false, again = false;
 try { if (import.meta.env.VITE_NOAUTH !== "1") client = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); } catch (e) { client = null; }
 const status = (t) => commit(null, { status: t });
+/** The Supabase client, shared with the life sections. */
+export const supa = () => client;
 
 async function pull() {
   if (!meta.user) return;

@@ -1,0 +1,9 @@
+{
+  "name": "Reset",
+  "short_name": "Reset",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e6",
+  "theme_color": "#1f5c45"
+}
