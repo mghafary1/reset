@@ -2,9 +2,9 @@
 .cx {
   --bg: #10163a; --bg2: #161d48;
   --text: #e9eaf3; --mute: rgba(233, 234, 243, .58); --faint: rgba(233, 234, 243, .36);
-  --line: rgba(255, 255, 255, .065); --line2: rgba(255, 255, 255, .12);
+  --line: rgba(255, 255, 255, .10); --line2: rgba(255, 255, 255, .16);
   --acc: #aeb6ff; --acc2: #7d87ff; --gold: #efe2b6; --ok: #7fd8a6; --bad: #ff7a85; --warn: #f5b860;
-  --glass: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012));
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, .03));
   --r: 20px; --ease: cubic-bezier(.2, .8, .2, 1);
   --mono: "JetBrains Mono", ui-monospace, monospace; --disp: "Barlow Condensed", Inter, system-ui, sans-serif; --head: Inter, system-ui, sans-serif;
   color-scheme: dark;
