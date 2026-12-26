@@ -473,3 +473,28 @@
 .cx .hero { flex-wrap: wrap; }
 .cx .hero > .mins { flex-basis: 100%; margin-top: 2px; }
 @media (max-width: 560px) { .cx .mins { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .cx .min { flex-direction: column; gap: 4px; padding: 7px 2px; font-size: 10.5px; } }
+
+/* Dec 26: ideas from the admin dashboard reel ------------------------------ */
+/* Cards lift a little when the mouse is over them (computer only). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cx .card { transition: translate .28s var(--ease), box-shadow .28s, border-color .28s; }
+  .cx .card:hover { translate: 0 -4px; border-color: rgba(127, 149, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 36px 60px -34px #000, 0 0 30px -12px rgba(127, 149, 255, .35); }
+  .cx .numc { transition: translate .22s var(--ease), border-color .2s, background .2s; }
+  .cx .numc:hover { translate: 0 -2px; }
+}
+/* Up or down against last week, under each number. */
+.cx .numc .chg { font: 600 10px/1.2 var(--mono); font-style: normal; letter-spacing: .04em; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx .numc .chg small { font: inherit; font-weight: 500; color: var(--faint); }
+.cx .numc .chg.up { color: var(--ok); }
+.cx .numc .chg.down { color: var(--bad); }
+.cx .numc .chg.same { color: var(--mute); }
+/* 30-day reset: two rings, days done outside, minimums kept inside. */
+.cx .rring { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cx .rring > .ring > .ringc { display: grid; place-items: center; }
+.cx .rtile .rring .ringc b.big { font-size: 30px; }
+.cx .rtile .rring .ringc span { font-size: 9px; letter-spacing: .1em; }
+.cx .rkey { display: grid; gap: 6px; font: 500 11px/1.3 var(--mono); color: var(--mute); min-width: 0; }
+.cx .rkey span { display: flex; align-items: center; gap: 7px; }
+.cx .rkey i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.cx .rkey .kg { background: var(--gold); }
+.cx .rkey .ka { background: var(--acc); }

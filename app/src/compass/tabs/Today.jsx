@@ -2,7 +2,7 @@
 // The three focus items are Reset's "top 3" for the day, so planning here also counts in Reset.
 import { useState } from "react";
 import { useStore, update, get, live, rDay, rUpdateDay, rDone, TOTAL, setting, toast, buzz, MINS, planned } from "../store.js";
-import { todayK, add, nice, dow, hour, weekOf, resetDay, RESET_DAYS, monthK, nid } from "../dates.js";
+import { todayK, add, nice, dow, hour, weekOf, resetDay, RESET_DAYS, RESET_START, monthK, nid } from "../dates.js";
 import { Card, Ring, Check, Dots, Icon, BufInput, AddRow, Empty, Bars, CountUp, money } from "../ui.jsx";
 import { go } from "../nav.js";
 import { DaySheet as GymSheet } from "./Body.jsx";
@@ -164,6 +164,25 @@ function Numbers({ k }) {
   const jobs = liveR(R, "jobs").filter(([, j]) => j.status !== "Saved" && inScope(j.date));
   const trades = liveR(R, "trades").filter(([, t]) => inScope(t.date));
   const saved = live(L, "savings").reduce((a, [, g]) => a + (Number(g.saved) || 0), 0);
+  // Change lines: the last 7 days against the 7 days before, from dated records only.
+  const w1 = add(k, -6), w0 = add(k, -13), p1 = add(k, -7);
+  const inW = (d, a, b) => !!d && d >= a && d <= b;
+  const allDays = Object.entries(R.days || {}).filter(([, x]) => x && !x.del);
+  const dayCount = (test) => [allDays.filter(([d, x]) => inW(d, w1, k) && test(x)).length, allDays.filter(([d, x]) => inW(d, w0, p1) && test(x)).length];
+  const daySum = (f) => [allDays.filter(([d]) => inW(d, w1, k)).reduce((a, [, x]) => a + f(x), 0), allDays.filter(([d]) => inW(d, w0, p1)).reduce((a, [, x]) => a + f(x), 0)];
+  const sent = liveR(R, "jobs").filter(([, j]) => j.status !== "Saved");
+  const allTr = liveR(R, "trades");
+  const recCount = (rows) => [rows.filter(([, x]) => inW(x.date, w1, k)).length, rows.filter(([, x]) => inW(x.date, w0, p1)).length];
+  const dayKinds = (rows) => [new Set(rows.filter(([, x]) => inW(x.date, w1, k)).map(([, x]) => x.date)).size, new Set(rows.filter(([, x]) => inW(x.date, w0, p1)).map(([, x]) => x.date)).size];
+  const delta = {
+    "gym days": dayCount((d) => d.checks && d.checks.gym),
+    "pages read": daySum((d) => Number(d.pages) || 0),
+    "journal entries": dayCount(hasJournal),
+    "prayer days, all 5": dayCount(allPrayers),
+    "applications sent": recCount(sent),
+    "trading days": dayKinds(allTr),
+    "trades logged": recCount(allTr)
+  };
   const cells = [
     ["body", "gym days", days.filter(([, d]) => d.checks && d.checks.gym).length],
     ["read", "pages read", days.reduce((a, [, d]) => a + (Number(d.pages) || 0), 0)],
@@ -182,10 +201,19 @@ function Numbers({ k }) {
       <div className="nums">{cells.map(([to, l, v, m], i) => (
         <button key={l} className="numc" style={{ "--d": 80 + i * 30 + "ms" }} onClick={() => go(to)}>
           <b>{m ? money(v) : <CountUp to={v} />}</b><span>{l}</span>
+          <Change d={delta[l]} />
         </button>))}</div>
       {scope === "2027" && !y27 && <p className="faint small mt8">2027 starts on Friday. These fill in from Jan 1.</p>}
     </Card>
   );
+}
+
+/** Up or down against last week. Shows nothing when neither week has any data. */
+function Change({ d }) {
+  if (!d) return null; const [now, before] = d;
+  if (!now && !before) return null;
+  const n = now - before; const c = n > 0 ? "up" : n < 0 ? "down" : "same";
+  return <em className={`chg ${c}`} title={`${now} in the last 7 days, ${before} the 7 days before`}>{n > 0 ? `▲ ${n}` : n < 0 ? `▼ ${-n}` : "same"}<small>{n === 0 ? " as last week" : " vs last week"}</small></em>;
 }
 
 /** Gym, reading, journal, trading and prayers, one tick per day this week. */
@@ -253,16 +281,26 @@ function Goals({ k }) {
   );
 }
 
-/** The 30-day reset: where you are, days left, today's plan and minimums. */
+/** The 30-day reset: a ring for days done (gold) and one for minimums kept so far (blue). */
 function ResetTile({ k }) {
   const { R } = useStore(); const rd = resetDay(k); const d = rDay(R, k);
-  const inR = rd >= 1 && rd <= RESET_DAYS; const left = Math.max(0, RESET_DAYS - Math.max(rd, 0));
+  const inR = rd >= 1 && rd <= RESET_DAYS; const thru = Math.min(Math.max(rd, 0), RESET_DAYS); const left = RESET_DAYS - thru;
   const plan3 = d.top3.filter((t) => t && t.trim());
+  const kept = thru > 0 && TOTAL ? Array.from({ length: thru }, (_, i) => rDone(R, add(RESET_START, i)) / TOTAL).reduce((a, x) => a + x, 0) / thru : 0;
+  const pct = Math.round((thru / RESET_DAYS) * 100);
   return (
     <Card label="30-day reset" icon="reset" span={3} delay={130} className="rtile">
-      <div className="row gap12">
-        <Ring v={inR ? rd / RESET_DAYS : rd > RESET_DAYS ? 1 : 0} size={84} stroke={7} color="var(--gold)"><b>{inR ? rd : rd > RESET_DAYS ? "✓" : "–"}</b><span>{inR ? "of 30" : rd > RESET_DAYS ? "done" : "soon"}</span></Ring>
-        <div className="rtl"><b className="rbig">{left}</b><span className="faint small">{left === 1 ? "day left" : "days left"}</span><span className="mute small">{rDone(R, k)} of {TOTAL} kept today</span></div>
+      <div className="rring">
+        <Ring v={thru / RESET_DAYS} size={132} stroke={9} color="var(--gold)">
+          <Ring v={kept} size={100} stroke={5} color="var(--acc)">
+            <b className="big">{thru ? <CountUp to={pct} /> : "–"}{thru > 0 && <small>%</small>}</b><span>{inR ? `day ${rd} of 30` : rd > RESET_DAYS ? "done" : "soon"}</span>
+          </Ring>
+        </Ring>
+        <div className="rkey">
+          <span><i className="kg" />{left} {left === 1 ? "day" : "days"} left</span>
+          <span><i className="ka" />{thru ? `${Math.round(kept * 100)}% minimums kept` : "minimums kept"}</span>
+          <span className="faint">{rDone(R, k)} of {TOTAL} kept today</span>
+        </div>
       </div>
       <span className="lbl sm mt12">Today's plan</span>
       {plan3.length ? <ol className="rplan">{plan3.map((t, i) => <li key={i}>{t}</li>)}</ol> : <p className="faint small">Nothing planned for today yet.</p>}
