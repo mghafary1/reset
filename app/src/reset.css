@@ -538,8 +538,8 @@
 /* ===== Midnight Glass for Reset's pages ===== */
 .rx.rx{
   --paper:#10163a;--dots:transparent;--card:rgba(255,255,255,.035);--ink:#e9eaf3;--mute:rgba(233,234,243,.58);--line:rgba(255,255,255,.075);--fill:rgba(255,255,255,.04);
-  --forest:#aeb6ff;--forest2:rgba(174,182,255,.12);--ember:#efe2b6;--ochre:#e7c27a;--plum:#c79bff;--blue:#8fb8ff;--teal:#7fd8c4;--rose:#ff94a8;
-  --cream:#efe2b6;--faint:rgba(233,234,243,.36);
+  --forest:#7f95ff;--forest2:rgba(127,149,255,.14);--ember:#f2c96b;--ochre:#e7a93a;--plum:#a974ff;--blue:#5aa0ff;--teal:#22c3a6;--rose:#ff6b81;
+  --cream:#f2c96b;--faint:rgba(233,234,243,.36);
   --shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -40px #000;
   color-scheme:dark;color:var(--ink);background:none;min-height:0;margin:0;font:450 15px/1.5 Inter,system-ui,sans-serif;overflow-x:visible
 }
@@ -548,7 +548,7 @@
 .rx h2{font-weight:600;font-size:15px;letter-spacing:-.01em}
 .rx .hand{font-family:'JetBrains Mono',monospace!important;font-size:10px!important;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)!important;line-height:1.4}
 .rx .pagehead{margin:2px 2px 16px}
-.rx .card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);border-radius:20px;box-shadow:var(--shadow);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);animation:rxin .6s cubic-bezier(.2,.8,.2,1) both}
+.rx .card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);border-radius:12px;box-shadow:var(--shadow);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);animation:rxin .6s cubic-bezier(.2,.8,.2,1) both}
 .rx .card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(160deg,rgba(174,182,255,.3),transparent 30%,transparent 70%,rgba(174,182,255,.1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .rx .grid>.card:nth-child(2){animation-delay:.05s}.rx .grid>.card:nth-child(3){animation-delay:.1s}.rx .grid>.card:nth-child(4){animation-delay:.15s}.rx .grid>.card:nth-child(n+5){animation-delay:.2s}
 @keyframes rxin{from{opacity:0;transform:translateY(10px)}}
@@ -556,7 +556,7 @@
 .rx input:focus,.rx select:focus,.rx textarea:focus{border-color:rgba(174,182,255,.5);box-shadow:0 0 0 4px rgba(174,182,255,.1);background:rgba(174,182,255,.05)}
 .rx select option{background:#10132a}
 .rx button{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:var(--ink)}
-.rx .btn{background:linear-gradient(180deg,#d6daff,#9ea6ff);border-color:transparent;color:#0d0f24;box-shadow:0 8px 24px -8px rgba(158,166,255,.8)}
+.rx .btn{background:linear-gradient(180deg,#f6d98a,#e2b24c);border-color:transparent;color:#1a1406;box-shadow:0 8px 22px -10px rgba(242,201,107,.7)}
 .rx .ghost{background:none;color:var(--forest)}
 .rx .daybig{font-family:'Barlow Condensed',sans-serif;font-weight:600;color:var(--cream);letter-spacing:-.01em}
 .rx .daybig small{font-family:Inter,sans-serif}

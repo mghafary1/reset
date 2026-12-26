@@ -7,6 +7,7 @@ import { Card, Ring, Check, Dots, Icon, BufInput, AddRow, Empty, Bars, CountUp, 
 import { go } from "../nav.js";
 import { DaySheet as GymSheet } from "./Body.jsx";
 import { GROUP_LABEL } from "../../lib/exercises.js";
+import { gymWeek } from "../../lib/store.js";
 
 export const AREAS = [["body", "Body"], ["career", "Career"], ["trading", "Trading"], ["money", "Money"], ["mind", "Mind"], ["people", "People"]];
 const MOOD = ["Low", "Meh", "Okay", "Good", "Great"], ENERGY = ["Drained", "Tired", "Steady", "Strong", "Charged"];
@@ -27,7 +28,7 @@ export function todayScore(L, R, k) {
 function Hero({ k }) {
   const { L, R } = useStore(); const s = todayScore(L, R, k); const p = plan(L, k); const rd = resetDay(k);
   return (
-    <Card className="hero s7" delay={0}>
+    <Card className="hero s5" delay={0}>
       <Ring v={s.v} size={128} stroke={10}><b className="big"><CountUp to={Math.round(s.v * 100)} /><small>%</small></b><span>today</span></Ring>
       <div className="herot">
         <span className="lbl"><i className="lic"><Icon n="spark" s={13} w={2} /></i>Today is about</span>
@@ -46,7 +47,7 @@ function Focus({ k }) {
   const setDone = (i, v) => { upPlan(k, (x) => { x.done = [...(x.done || [false, false, false])]; x.done[i] = v; }); if (v) toast("Nice. One down."); };
   const setText = (i, v) => rUpdateDay(k, (x) => { x.top3 = [...(x.top3 || ["", "", ""])]; x.top3[i] = v; });
   return (
-    <Card label="Today's focus" icon="target" span={7} delay={60} right={<span className="faint small">shared with Reset</span>}>
+    <Card label="Today's focus" icon="target" span={5} delay={60} right={<span className="faint small">shared with Reset</span>}>
       <BufInput className="dir" value={p.direction || ""} placeholder="Today is about…" onSave={(v) => upPlan(k, (x) => { x.direction = v; })} />
       <div className="focus">
         {[0, 1, 2].map((i) => (
@@ -67,7 +68,7 @@ function CheckIn({ k }) {
   const set = (f) => (v) => update("checkins", k, (x) => { x[f] = v; });
   const week = weekOf(k).map((x) => { const r = get(L, "checkins", x); return { k: x, v: r && r.mood ? r.mood / 5 : null, label: dow(x)[0], today: x === k, title: r && r.mood ? MOOD[r.mood - 1] : "" }; });
   return (
-    <Card label="Check-in" icon="heart" span={5} delay={120}>
+    <Card label="Check-in" icon="heart" span={4} delay={120}>
       <div className="ci"><span>Mood</span><Dots value={c.mood || 0} onChange={set("mood")} labels={MOOD} /><b>{c.mood ? MOOD[c.mood - 1] : "–"}</b></div>
       <div className="ci"><span>Energy</span><Dots value={c.energy || 0} onChange={set("energy")} labels={ENERGY} /><b>{c.energy ? ENERGY[c.energy - 1] : "–"}</b></div>
       <Bars vals={week} h={52} />
@@ -135,17 +136,133 @@ function Glance({ k }) {
     ["money", "Money", budget ? money(budget - spent) : spent ? money(spent) : "–", budget ? "left this month" : spent ? "spent this month" : "set a budget"]
   ].filter(Boolean);
   return (
-    <div className="glance s5">
+    <div className="glance s4">
       {tiles.map(([t, l, v, s], i) => <button key={t} className={`card tile ${t === "gym" ? "gymt" : ""}`} style={{ "--d": 300 + i * 50 + "ms" }} onClick={() => (t === "gym" ? setGym(true) : go(t))}><span className="lbl sm">{l}</span><b>{v}</b><span className="faint small">{s}</span></button>)}
       <GymSheet k={gym ? k : null} onClose={() => setGym(false)} />
     </div>
   );
 }
 
+
+/* ---------- dashboard tiles ---------- */
+const liveR = (R, col) => Object.entries((R && R[col]) || {}).filter(([, x]) => x && !x.del);
+const hasJournal = (d) => { const j = (d && d.journal) || {}; return !!(j.good || j.hard || j.win); };
+const allPrayers = (d) => !!(d && (d.prayers || []).length === 5 && d.prayers.every(Boolean));
+
+/** Counts from your own data. Before 2027 it counts everything so far; from Jan 1, 2027 it counts 2027. */
+function Numbers({ k }) {
+  const { L, R } = useStore();
+  const y27 = k >= "2027-01-01";
+  const [scope, setScope] = useState(y27 ? "2027" : "all");
+  const inScope = (d) => !!d && (scope === "all" || d.slice(0, 4) === "2027");
+  const days = Object.entries(R.days || {}).filter(([d, x]) => x && !x.del && inScope(d) && d <= k);
+  const jobs = liveR(R, "jobs").filter(([, j]) => j.status !== "Saved" && inScope(j.date));
+  const trades = liveR(R, "trades").filter(([, t]) => inScope(t.date));
+  const saved = live(L, "savings").reduce((a, [, g]) => a + (Number(g.saved) || 0), 0);
+  const cells = [
+    ["body", "gym days", days.filter(([, d]) => d.checks && d.checks.gym).length],
+    ["read", "pages read", days.reduce((a, [, d]) => a + (Number(d.pages) || 0), 0)],
+    ["read", "books finished", liveR(R, "books").filter(([, b]) => b.status === "Finished").length],
+    ["journal", "journal entries", days.filter(([, d]) => hasJournal(d)).length],
+    ["home", "prayer days, all 5", days.filter(([, d]) => allPrayers(d)).length],
+    ["career", "applications sent", jobs.length],
+    ["career", "interviews", jobs.filter(([, j]) => ["Interview", "Offer"].includes(j.status)).length],
+    ["trades", "trading days", new Set(trades.map(([, t]) => t.date)).size],
+    ["trades", "trades logged", trades.length],
+    ["money", "saved toward goals", saved, true]
+  ];
+  return (
+    <Card label={scope === "2027" ? "2027 in numbers" : "So far, in numbers"} icon="spark" span={7} delay={40}
+      right={<div className="seg">{[["all", "All time"], ["2027", "2027"]].map(([v, l]) => <button key={v} className={scope === v ? "on" : ""} onClick={() => setScope(v)}>{l}</button>)}</div>}>
+      <div className="nums">{cells.map(([to, l, v, m], i) => (
+        <button key={l} className="numc" style={{ "--d": 80 + i * 30 + "ms" }} onClick={() => go(to)}>
+          <b>{m ? money(v) : <CountUp to={v} />}</b><span>{l}</span>
+        </button>))}</div>
+      {scope === "2027" && !y27 && <p className="faint small mt8">2027 starts on Friday. These fill in from Jan 1.</p>}
+    </Card>
+  );
+}
+
+/** Gym, reading, journal, trading and prayers, one tick per day this week. */
+function Habits({ k }) {
+  const { R } = useStore();
+  const wk = weekOf(k); const tradeDays = new Set(liveR(R, "trades").map(([, t]) => t.date));
+  const rows = [
+    ["Gym", (d, x) => !!(d && d.checks && (d.checks.gym || d.checks.rest)), "body"],
+    ["Read", (d) => !!(d && d.checks && d.checks.read), "read"],
+    ["Journal", (d) => hasJournal(d), "journal"],
+    ["Trading", (d, x) => tradeDays.has(x), "trades"],
+    ["Prayers", (d) => allPrayers(d), "home"]
+  ];
+  return (
+    <Card label="This week" icon="cal" span={4} delay={100}>
+      <div className="hab">
+        <div className="habh"><span />{wk.map((x) => <span key={x} className={x === k ? "now" : ""}>{dow(x)[0]}</span>)}<span>Σ</span></div>
+        {rows.map(([l, test, to]) => { const v = wk.map((x) => x <= k && test((R.days || {})[x], x)); return (
+          <button key={l} className="habr" onClick={() => go(to)}>
+            <span className="habl">{l}</span>
+            {wk.map((x, i) => <i key={x} className={`${v[i] ? "on" : ""} ${x > k ? "fut" : ""} ${x === k ? "now" : ""}`} />)}
+            <b>{v.filter(Boolean).length}</b>
+          </button>); })}
+      </div>
+    </Card>
+  );
+}
+
+function Bar({ label, v, note, to, empty }) {
+  return (
+    <button className="gbar" onClick={() => go(to)}>
+      <div className="row sp"><span className="gbl">{label}</span><b>{empty ? "–" : Math.round(Math.min(1, v) * 100) + "%"}</b></div>
+      <div className="gtrack"><i style={{ "--v": empty ? 0 : Math.min(1, v) }} /></div>
+      <span className="faint small">{note}</span>
+    </button>
+  );
+}
+
+/** Goals: each bar comes from your own data and stays empty until there's something to measure. */
+function Goals({ k }) {
+  const { L, R } = useStore();
+  const sv = live(L, "savings"); const tgt = sv.reduce((a, [, g]) => a + (Number(g.target) || 0), 0), sav = sv.reduce((a, [, g]) => a + (Number(g.saved) || 0), 0);
+  const wk = weekOf(k); const inWk = (d) => d && d >= wk[0] && d <= wk[6];
+  const appsWk = liveR(R, "jobs").filter(([, j]) => j.status !== "Saved" && inWk(j.date)).length; const appsT = Number(setting(L, "appsWeek", 0));
+  const tr = liveR(R, "trades"); const fol = tr.filter(([, t]) => t.followed === "Yes").length;
+  const gw = gymWeek(R, k);
+  const map = live(L, "goals").sort((a, b) => (a[1].order || 0) - (b[1].order || 0)).slice(0, 3);
+  return (
+    <Card label="Goals" icon="target" span={4} delay={160}>
+      <div className="gbars">
+        <Bar label="Money" to="money" empty={!tgt} v={tgt ? sav / tgt : 0} note={tgt ? `${money(sav)} of ${money(tgt)} saved` : "add a savings goal to track this"} />
+        <Bar label="Career" to="career" empty={!appsT} v={appsT ? appsWk / appsT : 0} note={appsT ? `${appsWk} of ${appsT} applications this week` : <>{appsWk} this week · <span className="lnk" role="button" onClick={(e) => { e.stopPropagation(); const n = prompt("Weekly applications target?"); const v = parseInt(n, 10); if (v > 0) update("settings", "main", (s) => { s.appsWeek = v; }); }}>set a weekly target</span></>} />
+        <Bar label="Trading" to="trades" empty={!tr.length} v={tr.length ? fol / tr.length : 0} note={tr.length ? `plan followed on ${fol} of ${tr.length} trades` : "log a trade to track this"} />
+        <Bar label="Body" to="body" v={gw.gym / gw.target} note={`${gw.gym} of ${gw.target} gym days this week`} />
+        {map.map(([id, g]) => { const b = (g.branches || []).filter((x) => x.text); return <Bar key={id} label={g.title} to="map" empty={!b.length} v={b.length ? b.filter((x) => x.done).length / b.length : 0} note={b.length ? `${b.filter((x) => x.done).length} of ${b.length} steps` : "add steps on the 2027 map"} />; })}
+      </div>
+    </Card>
+  );
+}
+
+/** The 30-day reset: where you are, days left, today's plan and minimums. */
+function ResetTile({ k }) {
+  const { R } = useStore(); const rd = resetDay(k); const d = rDay(R, k);
+  const inR = rd >= 1 && rd <= RESET_DAYS; const left = Math.max(0, RESET_DAYS - Math.max(rd, 0));
+  const plan3 = d.top3.filter((t) => t && t.trim());
+  return (
+    <Card label="30-day reset" icon="reset" span={3} delay={130} className="rtile">
+      <div className="row gap12">
+        <Ring v={inR ? rd / RESET_DAYS : rd > RESET_DAYS ? 1 : 0} size={84} stroke={7} color="var(--gold)"><b>{inR ? rd : rd > RESET_DAYS ? "✓" : "–"}</b><span>{inR ? "of 30" : rd > RESET_DAYS ? "done" : "soon"}</span></Ring>
+        <div className="rtl"><b className="rbig">{left}</b><span className="faint small">{left === 1 ? "day left" : "days left"}</span><span className="mute small">{rDone(R, k)} of {TOTAL} kept today</span></div>
+      </div>
+      <span className="lbl sm mt12">Today's plan</span>
+      {plan3.length ? <ol className="rplan">{plan3.map((t, i) => <li key={i}>{t}</li>)}</ol> : <p className="faint small">Nothing planned for today yet.</p>}
+      <button className="pill acc mt8" onClick={() => go("home")}>Open the reset</button>
+    </Card>
+  );
+}
+
 function Week({ k }) {
   const { L, R } = useStore();
   return (
-    <Card label="This week" icon="cal" span={6} delay={360}>
+    <Card label="Week at a glance" icon="cal" span={6} delay={360}>
       <div className="wk">{weekOf(k).map((x) => { const s = todayScore(L, R, x); const p = plan(L, x); return (
         <div key={x} className={`wd ${x === k ? "now" : ""} ${x > k ? "fut" : ""}`} title={p.direction || ""}>
           <span>{dow(x)}</span><b>{x.slice(8)}</b><i style={{ "--v": x > k ? 0 : s.v }} /><em>{p.direction ? "•" : ""}</em>
@@ -158,12 +275,16 @@ function Week({ k }) {
 export default function Today() {
   const k = todayK();
   return (
-    <div className="grid">
+    <div className="grid dash">
       {hour() >= 17 && <Tonight k={k} />}
       <Hero k={k} />
-      <CheckIn k={k} />
+      <Numbers k={k} />
       <Focus k={k} />
+      <Habits k={k} />
+      <ResetTile k={k} />
+      <Goals k={k} />
       <Glance k={k} />
+      <CheckIn k={k} />
       <OneLine k={k} />
       <Week k={k} />
       {hour() < 17 && <Tonight k={k} />}
