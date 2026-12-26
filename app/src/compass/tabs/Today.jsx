@@ -197,7 +197,7 @@ function Habits({ k }) {
   return (
     <Card label="This week" icon="cal" span={4} delay={100}>
       <div className="hab">
-        <div className="habh"><span />{wk.map((x) => <span key={x} className={x === k ? "now" : ""}>{dow(x)[0]}</span>)}<span>Σ</span></div>
+        <div className="habh"><span />{wk.map((x) => <span key={x} className={x === k ? "now" : ""}>{dow(x)[0]}</span>)}<span>Wk</span></div>
         {rows.map(([l, test, to]) => { const v = wk.map((x) => x <= k && test((R.days || {})[x], x)); return (
           <button key={l} className="habr" onClick={() => go(to)}>
             <span className="habl">{l}</span>
