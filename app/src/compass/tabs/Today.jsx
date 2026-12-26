@@ -38,8 +38,8 @@ function Hero({ k }) {
           <span className="pill">{s.done} of {s.total || 0} done</span>
           {rd >= 1 && rd <= RESET_DAYS && <button className="pill acc" onClick={() => go("home")}>Reset day {rd} of {RESET_DAYS}</button>}
         </div>
-        {rd >= 1 && rd <= RESET_DAYS && <div className="mins">{[...MINS.map(([m, l]) => [l, !!(rDay(R, k).checks[m] || (m === "gym" && rDay(R, k).checks.rest))]), ["Prayers", (rDay(R, k).prayers || []).every(Boolean)], ["Planned", planned(R, k)]].map(([l, on]) => <button key={l} className={`min ${on ? "on" : ""}`} onClick={() => go("today")}><i>{on && <Icon n="check" s={11} w={3} />}</i>{l}</button>)}</div>}
       </div>
+      {rd >= 1 && rd <= RESET_DAYS && <div className="mins">{[...MINS.map(([m, l]) => [m === "clean" ? "Clean" : l, !!(rDay(R, k).checks[m] || (m === "gym" && rDay(R, k).checks.rest))]), ["Prayers", (rDay(R, k).prayers || []).every(Boolean)], ["Planned", planned(R, k)]].map(([l, on]) => <button key={l} className={`min ${on ? "on" : ""}`} onClick={() => go("today")}><i>{on && <Icon n="check" s={11} w={3} />}</i>{l}</button>)}</div>}
     </Card>
   );
 }

@@ -470,3 +470,6 @@
 .cx .gchip span { color: var(--acc); }
 .cx .gchip:hover { border-color: rgba(242, 201, 107, .4); }
 .cx .gtrack { height: 8px; }
+.cx .hero { flex-wrap: wrap; }
+.cx .hero > .mins { flex-basis: 100%; margin-top: 2px; }
+@media (max-width: 560px) { .cx .mins { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .cx .min { flex-direction: column; gap: 4px; padding: 7px 2px; font-size: 10.5px; } }
