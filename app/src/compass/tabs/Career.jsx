@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useStore, update, remove, live, rUpdate, rRemove, toast, buzz } from "../store.js";
 import { todayK, add, nid, nice, short, diff } from "../dates.js";
 import { Card, Icon, Empty, Field, Seg, Sheet, CountUp } from "../ui.jsx";
+import { TimePick } from "../../ui/ui.jsx";
 
 const STATUS = ["Saved", "Applied", "Interview", "Offer", "Rejected"];
 const KINDS = ["Phone", "Video", "On-site"];
@@ -33,7 +34,7 @@ function AddInterview({ job, onClose }) {
         if (job[1].status !== "Interview" && job[1].status !== "Offer") rUpdate("jobs", job[0], (j) => { j.status = "Interview"; });
         toast("Interview added. Good luck."); onClose();
       }}>
-        <div className="g2"><Field label="Date"><input type="date" required value={f.date} onChange={s("date")} /></Field><Field label="Time"><input type="time" value={f.time} onChange={s("time")} /></Field></div>
+        <div className="g2"><Field label="Date"><input type="date" required value={f.date} onChange={s("date")} /></Field><Field label="Time"><TimePick label="Time" value={f.time || ""} onChange={(v) => setF({ ...f, time: v })} /></Field></div>
         <Seg value={f.kind} onChange={(v) => setF({ ...f, kind: v })} options={KINDS} />
         <Field label="Notes (who, what to prepare)"><textarea value={f.notes} onChange={s("notes")} /></Field>
         <button className="btn full">Save interview</button>

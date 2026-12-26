@@ -5,6 +5,8 @@ import { useStore, update, get, live, rDay, rUpdateDay, rDone, TOTAL, setting, t
 import { todayK, add, nice, dow, hour, weekOf, resetDay, RESET_DAYS, monthK, nid } from "../dates.js";
 import { Card, Ring, Check, Dots, Icon, BufInput, AddRow, Empty, Bars, CountUp, money } from "../ui.jsx";
 import { go } from "../nav.js";
+import { DaySheet as GymSheet } from "./Body.jsx";
+import { GROUP_LABEL } from "../../lib/exercises.js";
 
 export const AREAS = [["body", "Body"], ["career", "Career"], ["trading", "Trading"], ["money", "Money"], ["mind", "Mind"], ["people", "People"]];
 const MOOD = ["Low", "Meh", "Okay", "Good", "Great"], ENERGY = ["Drained", "Tired", "Steady", "Strong", "Charged"];
@@ -122,7 +124,11 @@ function Glance({ k }) {
   const due = jobs.filter(([, j]) => j.follow && j.follow <= k && ["Applied", "Interview"].includes(j.status)).length;
   const ivs = live(L, "interviews").filter(([, x]) => x.date >= k).sort((a, b) => a[1].date.localeCompare(b[1].date));
   const budget = Number(setting(L, "budget", 0)); const spent = live(L, "spend").filter(([, x]) => (x.date || "").slice(0, 7) === monthK(k)).reduce((a, [, x]) => a + (Number(x.amt) || 0), 0);
+  const [gym, setGym] = useState(false);
+  const gd = rDay(R, k); const ge = (R.gym || {})[k]; const gl = ge && !ge.del ? ge : null;
+  const gymTile = ["gym", "Gym", gd.checks.rest ? "Rest" : gl && (gl.groups || []).length ? (gl.groups || []).slice(0, 2).map((x) => GROUP_LABEL[x] || x).join(" + ") : gd.checks.gym ? "Done" : "Log", gd.checks.rest ? "rest day" : gl && (gl.ex || []).length ? `${gl.ex.length} exercise${gl.ex.length > 1 ? "s" : ""}` : "tap to log today"];
   const tiles = [
+    gymTile,
     inReset && ["home", "Reset today", `${rDone(R, k)}/${TOTAL}`, "minimums kept"],
     ["trading", "Trading", limit ? (net <= -limit ? "Done" : money(net)) : "–", limit ? (net <= -limit ? "daily limit reached" : `of ${money(limit)} daily limit`) : "set a daily loss limit"],
     ["career", "Career", ivs.length ? nice(ivs[0][1].date).split(",")[0] : String(due), ivs.length ? "next interview" : due === 1 ? "follow-up due" : "follow-ups due"],
@@ -130,7 +136,8 @@ function Glance({ k }) {
   ].filter(Boolean);
   return (
     <div className="glance s5">
-      {tiles.map(([t, l, v, s], i) => <button key={t} className="card tile" style={{ "--d": 300 + i * 50 + "ms" }} onClick={() => go(t)}><span className="lbl sm">{l}</span><b>{v}</b><span className="faint small">{s}</span></button>)}
+      {tiles.map(([t, l, v, s], i) => <button key={t} className={`card tile ${t === "gym" ? "gymt" : ""}`} style={{ "--d": 300 + i * 50 + "ms" }} onClick={() => (t === "gym" ? setGym(true) : go(t))}><span className="lbl sm">{l}</span><b>{v}</b><span className="faint small">{s}</span></button>)}
+      <GymSheet k={gym ? k : null} onClose={() => setGym(false)} />
     </div>
   );
 }

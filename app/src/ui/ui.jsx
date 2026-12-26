@@ -142,3 +142,21 @@ export function Toaster() {
 }
 /** Call after a tick: celebrates when a day becomes fully kept. */
 export const celebrate = (S, k, before) => { if (before < TOTAL && done(S, k) >= TOTAL) toast(k === todayK() ? "Day kept. Stamped." : "That day is kept."); };
+
+/** Time as two drop-downs (hour, minute 00 to 59), so the phone's wheel stops at the ends instead of looping. Value: "HH:MM" or "". */
+const HOURS = Array.from({ length: 24 }, (_, h) => [String(h).padStart(2, "0"), `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`]);
+const MINUTES = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, "0"));
+export function TimePick({ value, onChange, label = "Time" }) {
+  const [h = "", m = ""] = value ? value.split(":") : [];
+  return (
+    <div className="tpick">
+      <select aria-label={`${label} hour`} value={h} onChange={(e) => onChange(e.target.value ? `${e.target.value}:${m || "00"}` : "")}>
+        <option value="">--</option>{HOURS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+      </select>
+      <span>:</span>
+      <select aria-label={`${label} minute`} value={h ? (m || "00").padStart(2, "0") : ""} disabled={!h} onChange={(e) => onChange(`${h}:${e.target.value}`)}>
+        {!h && <option value="">--</option>}{MINUTES.map((v) => <option key={v} value={v}>{v}</option>)}
+      </select>
+    </div>
+  );
+}

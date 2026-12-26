@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useStore, getDay, updateDay, settings } from "../lib/store.js";
 import { hhmm } from "../lib/dates.js";
 import { usePrayerTimes } from "../lib/prayer.js";
-import { Card, PageHead, DayNav, Top3, Minimums, Field, toast } from "../ui/ui.jsx";
+import { Card, PageHead, DayNav, Top3, Minimums, Field, toast, TimePick } from "../ui/ui.jsx";
 import { PrayerCard } from "./home.jsx";
 
 function Cravings({ k }) {
@@ -28,8 +28,8 @@ function DayLog({ k }) {
   const set = (f) => (e) => updateDay(k, (x) => { x[f] = e.target.value; });
   return (
     <div className="g2">
-      <Field label="Bed time"><input type="time" value={d.bed || ""} onChange={set("bed")} /></Field>
-      <Field label="Wake time"><input type="time" value={d.wake || ""} onChange={set("wake")} /></Field>
+      <Field label="Bed time"><TimePick label="Bed time" value={d.bed || ""} onChange={(v) => set("bed")({ target: { value: v } })} /></Field>
+      <Field label="Wake time"><TimePick label="Wake time" value={d.wake || ""} onChange={(v) => set("wake")({ target: { value: v } })} /></Field>
       <Field label="Pages read"><input type="number" inputMode="numeric" min="0" value={d.pages || ""} onChange={set("pages")} /></Field>
       <Field label="Saved, no delivery ($)"><input type="number" inputMode="decimal" min="0" value={d.money || ""} onChange={set("money")} /></Field>
     </div>

@@ -10,7 +10,8 @@ import { DayEditor } from "../../modules/gym.jsx";
 const gymOn = (R, k) => { const g = (R.gym || {})[k]; if (g && !g.del) return g; return Object.values(R.gym || {}).find((x) => x && !x.del && x.date === k) || null; };
 const mins = (a, b) => { if (!a || !b) return 0; const [h1, m1] = a.split(":").map(Number), [h2, m2] = b.split(":").map(Number); let d = h2 * 60 + m2 - (h1 * 60 + m1); if (d < 0) d += 1440; return d; };
 
-function DaySheet({ k, onClose }) {
+/** A day's gym sheet: gym or rest, how it felt, and the exercises. Also opened from Today. */
+export function DaySheet({ k, onClose }) {
   const { L, R } = useStore(); if (!k) return <Sheet open={false} onClose={onClose} title="" />;
   const d = rDay(R, k), f = get(L, "feel", k) || {}, g = gymOn(R, k);
   const setCheck = (c, v) => rUpdateDay(k, (x) => { x.checks = { ...(x.checks || {}), [c]: v }; if (v) x.checks[c === "gym" ? "rest" : "gym"] = false; });
@@ -47,7 +48,8 @@ export default function Body() {
             <button key={k} className={`d7 ${d.checks.gym ? "gym" : d.checks.rest ? "rest" : ""} ${k === t ? "now" : ""} ${k > t ? "fut" : ""}`} onClick={() => setSel(k)} aria-label={`${nice(k)}${d.checks.gym ? ", gym" : d.checks.rest ? ", rest" : ""}`}>
               <span>{dow(k)[0]}</span><i>{d.checks.gym ? <Icon n="check" s={14} w={2.6} /> : d.checks.rest ? <Icon n="moon" s={12} /> : ""}</i><em style={{ opacity: f && f.v ? 1 : 0 }}>{f && f.v ? FEEL[f.v - 1] : "·"}</em>
             </button>); })}</div>
-          <span className="faint small">Tap a day to pick the exercises you did. {monthCount ? `${monthCount} gym day${monthCount > 1 ? "s" : ""} this month.` : ""}</span>
+          <button className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => setSel(t)}><Icon n="body" s={15} /> Log today's gym</button>
+          <span className="faint small">Or tap any day to pick the exercises you did. {monthCount ? `${monthCount} gym day${monthCount > 1 ? "s" : ""} this month.` : ""}</span>
         </div>
       </Card>
       <Card label="How you've felt" icon="heart" span={5} delay={80}>

@@ -80,3 +80,15 @@ a { color: var(--sh-ice); }
 .sh-msg { margin: 0; font-size: 13.5px; color: var(--sh-cream); }
 .sh-links { display: flex; justify-content: space-between; } .sh-links button { background: none; border: 0; color: var(--sh-m); font: 500 13px Inter; cursor: pointer; padding: 6px 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Keep the page still on iPhone: no rubber-band past the edges, no sideways drift,
+   and no zoom-in when a box is tapped (iOS zooms on text under 16px). */
+html { overscroll-behavior: none; overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overscroll-behavior: none; overflow-x: hidden; }
+@media (max-width: 1023px) { input, select, textarea { font-size: 16px !important; } }
+.sheet, .exlist { overscroll-behavior: contain; }
+
+/* Time as hour and minute drop-downs */
+.tpick { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.tpick select { flex: 1; min-width: 0; }
+.tpick span { opacity: .6; }

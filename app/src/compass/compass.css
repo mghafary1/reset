@@ -379,3 +379,4 @@
 .cx .dots button.on { background: radial-gradient(circle at 35% 30%, #e3e6ff, var(--acc)); }
 .cx .chk.on .box { background: var(--gold); border-color: var(--gold); color: #16140c; box-shadow: 0 0 0 4px rgba(239, 226, 182, .08), 0 0 14px rgba(239, 226, 182, .5); }
 .cx .kv { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .cx .kv span { color: var(--mute); }
+.cx .glance .gymt { grid-column: 1 / -1; }

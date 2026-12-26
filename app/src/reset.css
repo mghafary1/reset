@@ -600,3 +600,8 @@
 .rx.bodygym .mgroups{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:700px){.rx.bodygym .mgroups{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .rx.bodygym .exlist{max-height:min(40vh,360px)}
+.rx .mgtext .mgh{display:block;font-weight:700;color:var(--c);margin-bottom:8px}
+.rx .mgtext .exchips{margin-bottom:8px}
+.rx .exchips .exaddbtn{border-style:dashed;color:var(--mute)}
+.rx .exadd input{flex:1;min-width:0}
+.rx .mgtext textarea{margin-top:2px}
