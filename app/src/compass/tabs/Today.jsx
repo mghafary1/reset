@@ -7,6 +7,7 @@ import { Card, Ring, Check, Dots, Icon, BufInput, AddRow, Empty, Bars, CountUp, 
 import { go } from "../nav.js";
 import { DaySheet as GymSheet } from "./Body.jsx";
 import { GROUP_LABEL } from "../../lib/exercises.js";
+import { planState } from "../../lib/gymplan.js";
 import { gymWeek } from "../../lib/store.js";
 
 export const AREAS = [["body", "Body"], ["career", "Career"], ["trading", "Trading"], ["money", "Money"], ["mind", "Mind"], ["people", "People"]];
@@ -128,7 +129,10 @@ function Glance({ k }) {
   const budget = Number(setting(L, "budget", 0)); const spent = live(L, "spend").filter(([, x]) => (x.date || "").slice(0, 7) === monthK(k)).reduce((a, [, x]) => a + (Number(x.amt) || 0), 0);
   const [gym, setGym] = useState(false);
   const gd = rDay(R, k); const ge = (R.gym || {})[k]; const gl = ge && !ge.del ? ge : null;
-  const gymTile = ["gym", "Gym", gd.checks.rest ? "Rest" : gl && (gl.groups || []).length ? (gl.groups || []).slice(0, 2).map((x) => GROUP_LABEL[x] || x).join(" + ") : gd.checks.gym ? "Done" : "Log", gd.checks.rest ? "rest day" : gl && (gl.ex || []).length ? `${gl.ex.length} exercise${gl.ex.length > 1 ? "s" : ""}` : "tap to log today"];
+  const ps = planState(R, k); const nxt = ps ? ps.plan[ps.next] : null; const nxtL = nxt === "rest" ? "Rest" : GROUP_LABEL[nxt] || nxt;
+  const logged = gd.checks.rest || (gl && (gl.groups || []).length) || gd.checks.gym;
+  const gymTile = ["gym", "Gym", gd.checks.rest ? "Rest" : gl && (gl.groups || []).length ? (gl.groups || []).slice(0, 2).map((x) => GROUP_LABEL[x] || x).join(" + ") : gd.checks.gym ? "Done" : nxt ? nxtL : "Log",
+    !logged && nxt ? "today, from your plan" : gd.checks.rest ? (nxt ? `rest day · next: ${nxtL}` : "rest day") : gl && (gl.ex || []).length ? `${gl.ex.length} exercise${gl.ex.length > 1 ? "s" : ""}${nxt ? ` · next: ${nxtL}` : ""}` : logged && nxt ? `next: ${nxtL}` : "tap to log today"];
   const tiles = [
     gymTile,
     inReset && ["home", "Reset today", `${rDone(R, k)}/${TOTAL}`, "minimums kept"],

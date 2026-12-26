@@ -6,7 +6,9 @@ import { Card, Ring, Icon, Dots, Sheet, Empty, Bars, BufInput, CountUp } from ".
 
 const FEEL = ["Drained", "Heavy", "Okay", "Good", "Strong"];
 import { GROUP_LABEL as GROUPS } from "../../lib/exercises.js";
-import { DayEditor } from "../../modules/gym.jsx";
+import { DayEditor, GymPlan } from "../../modules/gym.jsx";
+import { planState } from "../../lib/gymplan.js";
+import { GROUP_LABEL as GL } from "../../lib/exercises.js";
 const gymOn = (R, k) => { const g = (R.gym || {})[k]; if (g && !g.del) return g; return Object.values(R.gym || {}).find((x) => x && !x.del && x.date === k) || null; };
 const mins = (a, b) => { if (!a || !b) return 0; const [h1, m1] = a.split(":").map(Number), [h2, m2] = b.split(":").map(Number); let d = h2 * 60 + m2 - (h1 * 60 + m1); if (d < 0) d += 1440; return d; };
 
@@ -14,6 +16,7 @@ const mins = (a, b) => { if (!a || !b) return 0; const [h1, m1] = a.split(":").m
 export function DaySheet({ k, onClose }) {
   const { L, R } = useStore(); if (!k) return <Sheet open={false} onClose={onClose} title="" />;
   const d = rDay(R, k), f = get(L, "feel", k) || {}, g = gymOn(R, k);
+  const ps = k === todayK() ? planState(R, k) : null;
   const setCheck = (c, v) => rUpdateDay(k, (x) => { x.checks = { ...(x.checks || {}), [c]: v }; if (v) x.checks[c === "gym" ? "rest" : "gym"] = false; });
   return (
     <Sheet open={!!k} onClose={onClose} title={nice(k, true)}>
@@ -24,7 +27,9 @@ export function DaySheet({ k, onClose }) {
         </div>
         <div className="ci"><span>Felt</span><Dots value={f.v || 0} onChange={(v) => update("feel", k, (x) => { x.v = v; })} labels={FEEL} /><b>{f.v ? FEEL[f.v - 1] : "–"}</b></div>
         <BufInput area value={f.note || ""} placeholder="A word on the session (optional)" onSave={(v) => update("feel", k, (x) => { x.note = v; })} rows={2} />
-        {d.checks.rest ? <button className="btn ghost full" onClick={onClose}>Done</button> : <div className="rx bodygym"><DayEditor key={k} k={k} bare onClose={onClose} /></div>}
+        {ps && !ps.today && <p className="small" style={{ margin: 0, color: "var(--gold)" }}>{ps.plan[ps.next] === "rest" ? "Your plan says rest today." : `From your plan: ${GL[ps.plan[ps.next]] || ps.plan[ps.next]}`}</p>}
+        {d.checks.rest ? <button className="btn ghost full" onClick={onClose}>Done</button> : <div className="rx bodygym"><DayEditor key={k} k={k} bare onClose={onClose} suggest={ps && !ps.today && ps.plan[ps.next] !== "rest" ? ps.plan[ps.next] : null} /></div>}
+        <div className="rx bodygym"><GymPlan k={k} compact /></div>
       </div>
     </Sheet>
   );

@@ -605,3 +605,17 @@
 .rx .exchips .exaddbtn{border-style:dashed;color:var(--mute)}
 .rx .exadd input{flex:1;min-width:0}
 .rx .mgtext textarea{margin-top:2px}
+/* Gym plan */
+.rx .gplan{display:grid;gap:10px}
+.rx .gplan .gph{font-weight:700;color:var(--cream)}
+.rx .gpsteps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rx .gpstep{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.rx .gpstep em{font-style:normal;font-family:'Barlow Condensed',sans-serif;color:var(--mute);font-size:13px}
+.rx .gpstep.next{border-color:var(--cream);box-shadow:0 0 14px -4px var(--cream)}
+.rx .gpstep.next em{color:var(--cream)}
+.rx .gpstep button{min-height:28px;min-width:28px;padding:0 6px;border-radius:8px;font-size:15px;line-height:1}
+.rx .gpstep button:disabled{opacity:.3}
+.rx .gprep{font-size:13px;color:var(--mute)}
+.rx .gpadd{display:grid;gap:6px}
+.rx .gpadd .exchips button{min-height:36px;font-size:13.5px}
+.rx .gplan.compact{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}

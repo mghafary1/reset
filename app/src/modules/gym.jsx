@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useStore, live, update, remove, updateDay, gymWeek, settings } from "../lib/store.js";
 import { MAX_REST } from "../lib/config.js";
 import { GROUPS, gOf, EXERCISES } from "../lib/exercises.js";
+import { planOf, planState } from "../lib/gymplan.js";
 import { todayK, add, parse, nice, key } from "../lib/dates.js";
 import { Card, PageHead, Stats, Field, Empty, DeleteButton, toast, TimePick } from "../ui/ui.jsx";
 
@@ -57,11 +58,55 @@ function MuscleBlock({ g, l, c, f, setF, pick, has }) {
   );
 }
 
+const stepLabel = (x) => (x === "rest" ? "Rest" : gOf(x)[1]);
+const stepColor = (x) => (x === "rest" ? "var(--mute)" : gOf(x)[2]);
+
+/** Your gym plan: the order of days, with what's next marked. Tap Edit to add, move or remove days. */
+export function GymPlan({ k = todayK(), compact }) {
+  const { S } = useStore(); const plan = planOf(S); const ps = planState(S, k);
+  const [edit, setEdit] = useState(false);
+  const save = (next) => update("settings", "main", (x) => { x.gymPlan = next; });
+  const move = (i, d) => { const n = [...plan]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; save(n); };
+  return (
+    <div className={`gplan ${compact ? "compact" : ""}`}>
+      <div className="row sp" style={{ flexWrap: "nowrap" }}>
+        <span className="gph">{plan.length ? (ps && ps.today ? `Next after today: ${stepLabel(plan[ps.next])}` : `Next: ${stepLabel(plan[ps ? ps.next : 0])}`) : "Gym plan"}</span>
+        <button type="button" className="sel-sm" onClick={() => setEdit(!edit)}>{edit ? "Done" : plan.length ? "Edit plan" : "Set a plan"}</button>
+      </div>
+      {!plan.length && !edit && <p className="mute" style={{ margin: "6px 2px 0", fontSize: 14 }}>Set the order of your days, like Chest, Back, Shoulders, Legs, Rest. Reset then shows what's next from what you logged.</p>}
+      {plan.length > 0 && (
+        <div className="gpsteps">
+          {plan.map((x, i) => (
+            <span key={i} className={`gpstep ${ps && i === ps.next ? "next" : ""}`} style={{ "--c": stepColor(x) }}>
+              <em>{i + 1}</em>{stepLabel(x)}
+              {edit && <>
+                <button type="button" aria-label={`Move ${stepLabel(x)} earlier`} disabled={i === 0} onClick={() => move(i, -1)}>‹</button>
+                <button type="button" aria-label={`Move ${stepLabel(x)} later`} disabled={i === plan.length - 1} onClick={() => move(i, 1)}>›</button>
+                <button type="button" aria-label={`Remove ${stepLabel(x)}`} onClick={() => save(plan.filter((_, j) => j !== i))}>×</button>
+              </>}
+            </span>
+          ))}
+          {!edit && <span className="gprep">then repeat</span>}
+        </div>
+      )}
+      {edit && (
+        <div className="gpadd">
+          <span className="mute" style={{ fontSize: 13 }}>Add a day to the end:</span>
+          <div className="exchips">
+            {GROUPS.map(([g, l, c]) => <button type="button" key={g} style={{ "--c": c }} onClick={() => save([...plan, g])}>+ {l}</button>)}
+            <button type="button" onClick={() => save([...plan, "rest"])}>+ Rest</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** One day's gym entry. bare: no card frame or header (used inside Body's day sheet). */
-export function DayEditor({ k, onClose, bare }) {
+export function DayEditor({ k, onClose, bare, suggest }) {
   const { S } = useStore(); const cur = S.gym[k] && !S.gym[k].del ? S.gym[k] : null;
   const legacy = !cur ? entryFor(S, k) : null;
-  const [f, setF] = useState(() => { const c = cur || {}; return { start: c.start || "", end: c.end || "", groups: c.groups || [], ex: c.ex || [], text: c.text || {} }; });
+  const [f, setF] = useState(() => { const c = cur || {}; return { start: c.start || "", end: c.end || "", groups: c.groups || (suggest ? [suggest] : []), ex: c.ex || [], text: c.text || {} }; });
   // Turning a group off also drops the exercises picked under it.
   const toggle = (g) => setF((x) => x.groups.includes(g) ? { ...x, groups: x.groups.filter((y) => y !== g), ex: (x.ex || []).filter((e) => e.g !== g) } : { ...x, groups: [...x.groups, g] });
   const has = (g, n) => (f.ex || []).some((e) => e.g === g && e.n === n);
@@ -141,6 +186,7 @@ export default function Gym() {
           </div>
         </Card>
         {open && <div className="s12"><DayEditor key={open} k={open} onClose={() => setOpen(null)} /></div>}
+        <section className="card s12"><GymPlan /></section>
         <Card span={5} title="This week">
           {(() => { const gw = gymWeek(S, wk); return <Stats items={[[`${gw.gym}/${gw.target}`, "Gym days"], [`${gw.rest}/${MAX_REST}`, "Rest days"], [weekMins ? dur(weekMins) : "–", "Time trained"]]} />; })()}
           <div className="mgcount">{GROUPS.map(([g, l, c]) => <div key={g} style={{ "--c": c }} className={counts[g] ? "" : "zero"}><i />{l}<b>{counts[g]}×</b></div>)}</div>
