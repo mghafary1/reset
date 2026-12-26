@@ -449,3 +449,24 @@
 .cx .rplan { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; color: var(--mute); }
 .cx .gap12 { gap: 12px; align-items: center; }
 .cx .mt12 { margin-top: 12px; }
+
+/* ===== Home fixes (Dec 26 pm): readable labels, hero minimums, goals without empty bars ===== */
+.cx .lbl { font-size: 10.5px; letter-spacing: .16em; color: rgba(233, 234, 243, .62); }
+.cx .lbl.sm { font-size: 10px; color: rgba(233, 234, 243, .5); }
+.cx .numc span { font-size: 10px; color: rgba(233, 234, 243, .55); }
+.cx .faint { color: rgba(233, 234, 243, .5); }
+.cx .card > .ch { margin-bottom: 14px; }
+.cx .hero { align-items: center; }
+.cx .herot { flex: 1; min-width: 0; }
+.cx .mins { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.cx .min { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 7px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--mute); font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.cx .min i { flex: none; width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .18); color: #1a1406; }
+.cx .min.on { color: var(--text); border-color: rgba(242, 201, 107, .3); background: rgba(242, 201, 107, .07); }
+.cx .min.on i { background: var(--gold); border-color: var(--gold); }
+@media (max-width: 560px) { .cx .mins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cx .gset { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.cx .gchip { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 7px; border: 1px dashed rgba(255, 255, 255, .14); background: none; color: var(--mute); font-size: 12.5px; cursor: pointer; text-align: left; transition: border-color .2s, color .2s; }
+.cx .gchip b { font-weight: 600; color: var(--text); white-space: nowrap; }
+.cx .gchip span { color: var(--acc); }
+.cx .gchip:hover { border-color: rgba(242, 201, 107, .4); }
+.cx .gtrack { height: 8px; }

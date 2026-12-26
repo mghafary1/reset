@@ -62,6 +62,9 @@ export const NAV = [
   { id: "todo", label: "To-do", icon: "check", subs: [P("todo", "To-do", Todo, "r")] },
   { id: "settings", label: "Settings", icon: "gear", subs: [P("settings", "Settings", SettingsPage, "x")] }
 ];
+// The computer rail: grouped, short labels.
+const RAIL = [["now", "map"], ["money", "career", "trading", "body", "mind", "people"], ["home", "todo"], ["settings"]];
+const SHORT = { now: "Today", home: "30 days", settings: "Settings" };
 const ROUTES = {}; NAV.forEach((s) => s.subs.forEach((p) => (ROUTES[p.id] = { ...p, sec: s })));
 const ALIAS = { jobs: "career", more: "now" };
 const readHash = () => { const h = location.hash.slice(1); const id = ALIAS[h] || h; return ROUTES[id] ? id : "now"; };
@@ -124,18 +127,21 @@ export default function App() {
     <div className="sh">
       <div className="sh-bg" />
       <aside className="sh-side">
-        <Brand />
-        <nav>
-          {NAV.map((s) => (
-            <div key={s.id} className={`sh-item ${sec.id === s.id ? "on" : ""}`}>
-              <a className="sh-nav" href={"#" + s.subs[0].id}><Icon n={s.icon} s={17} />{s.label}</a>
-              {s.subs.length > 1 && sec.id === s.id && <div className="sh-subs">{s.subs.map((p) => <a key={p.id} href={"#" + p.id} className={view === p.id ? "on" : ""}>{p.label}</a>)}</div>}
+        <a className="sh-rlogo" href="#now" aria-label="Reset, Today"><span className="sh-logo">R</span></a>
+        <nav className="sh-rail">
+          {RAIL.map((grp, gi) => (
+            <div key={gi} className="sh-grp">
+              {grp.map((id) => { const s = NAV.find((x) => x.id === id); return (
+                <a key={id} className={`sh-ri ${sec.id === id ? "on" : ""}`} href={"#" + s.subs[0].id} title={s.label}>
+                  <Icon n={s.icon} s={19} /><span>{SHORT[id] || s.label}</span>
+                </a>); })}
             </div>
           ))}
         </nav>
-        <div className="sh-foot">
-          <b>{n < 1 ? "Reset starts soon" : n > DAYS ? "30 days done" : `Day ${n} of 30`}</b>
-          <span><i className={dotCls(meta.status)} />{meta.status || "Saved on this device"}</span>
+        <div className="sh-rfoot" title={meta.status || "Saved on this device"}>
+          <svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="3" /><circle cx="23" cy="23" r="19" fill="none" stroke="var(--sh-cream)" strokeWidth="3" strokeLinecap="round" strokeDasharray={2 * Math.PI * 19} strokeDashoffset={2 * Math.PI * 19 * (1 - Math.max(0, Math.min(1, n / DAYS)))} transform="rotate(-90 23 23)" /></svg>
+          <b>{n < 1 ? "–" : n > DAYS ? "✓" : n}</b>
+          <span><i className={dotCls(meta.status)} />{n >= 1 && n <= DAYS ? "of 30" : "reset"}</span>
         </div>
       </aside>
       <div className="sh-main">

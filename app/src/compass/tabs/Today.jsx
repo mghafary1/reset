@@ -1,7 +1,7 @@
 // Today: what today is about, a quick check-in, one line a day, and tonight's plan for tomorrow.
 // The three focus items are Reset's "top 3" for the day, so planning here also counts in Reset.
 import { useState } from "react";
-import { useStore, update, get, live, rDay, rUpdateDay, rDone, TOTAL, setting, toast, buzz } from "../store.js";
+import { useStore, update, get, live, rDay, rUpdateDay, rDone, TOTAL, setting, toast, buzz, MINS, planned } from "../store.js";
 import { todayK, add, nice, dow, hour, weekOf, resetDay, RESET_DAYS, monthK, nid } from "../dates.js";
 import { Card, Ring, Check, Dots, Icon, BufInput, AddRow, Empty, Bars, CountUp, money } from "../ui.jsx";
 import { go } from "../nav.js";
@@ -37,6 +37,7 @@ function Hero({ k }) {
           <span className="pill">{s.done} of {s.total || 0} done</span>
           {rd >= 1 && rd <= RESET_DAYS && <button className="pill acc" onClick={() => go("home")}>Reset day {rd} of {RESET_DAYS}</button>}
         </div>
+        {rd >= 1 && rd <= RESET_DAYS && <div className="mins">{[...MINS.map(([m, l]) => [l, !!(rDay(R, k).checks[m] || (m === "gym" && rDay(R, k).checks.rest))]), ["Prayers", (rDay(R, k).prayers || []).every(Boolean)], ["Planned", planned(R, k)]].map(([l, on]) => <button key={l} className={`min ${on ? "on" : ""}`} onClick={() => go("today")}><i>{on && <Icon n="check" s={11} w={3} />}</i>{l}</button>)}</div>}
       </div>
     </Card>
   );
@@ -231,12 +232,19 @@ function Goals({ k }) {
   return (
     <Card label="Goals" icon="target" span={4} delay={160}>
       <div className="gbars">
-        <Bar label="Money" to="money" empty={!tgt} v={tgt ? sav / tgt : 0} note={tgt ? `${money(sav)} of ${money(tgt)} saved` : "add a savings goal to track this"} />
-        <Bar label="Career" to="career" empty={!appsT} v={appsT ? appsWk / appsT : 0} note={appsT ? `${appsWk} of ${appsT} applications this week` : <>{appsWk} this week · <span className="lnk" role="button" onClick={(e) => { e.stopPropagation(); const n = prompt("Weekly applications target?"); const v = parseInt(n, 10); if (v > 0) update("settings", "main", (s) => { s.appsWeek = v; }); }}>set a weekly target</span></>} />
-        <Bar label="Trading" to="trades" empty={!tr.length} v={tr.length ? fol / tr.length : 0} note={tr.length ? `plan followed on ${fol} of ${tr.length} trades` : "log a trade to track this"} />
+        {tgt > 0 && <Bar label="Money" to="money" v={sav / tgt} note={`${money(sav)} of ${money(tgt)} saved`} />}
+        {appsT > 0 && <Bar label="Career" to="career" v={appsWk / appsT} note={`${appsWk} of ${appsT} applications this week`} />}
+        {tr.length > 0 && <Bar label="Trading" to="trades" v={fol / tr.length} note={`plan followed on ${fol} of ${tr.length} trades`} />}
         <Bar label="Body" to="body" v={gw.gym / gw.target} note={`${gw.gym} of ${gw.target} gym days this week`} />
-        {map.map(([id, g]) => { const b = (g.branches || []).filter((x) => x.text); return <Bar key={id} label={g.title} to="map" empty={!b.length} v={b.length ? b.filter((x) => x.done).length / b.length : 0} note={b.length ? `${b.filter((x) => x.done).length} of ${b.length} steps` : "add steps on the 2027 map"} />; })}
+        {map.filter(([, g]) => (g.branches || []).some((x) => x.text)).map(([id, g]) => { const b = g.branches.filter((x) => x.text); const d = b.filter((x) => x.done).length; return <Bar key={id} label={g.title} to="map" v={d / b.length} note={`${d} of ${b.length} steps`} />; })}
       </div>
+      {(() => { const todo = [
+        !tgt && ["Money", "add a savings goal", () => go("money")],
+        !appsT && ["Career", "set a weekly applications target", () => { const v = parseInt(prompt("How many applications a week?"), 10); if (v > 0) update("settings", "main", (x) => { x.appsWeek = v; }); }],
+        !tr.length && ["Trading", "log a trade", () => go("trades")],
+        ...map.filter(([, g]) => !(g.branches || []).some((x) => x.text)).map(([, g]) => [g.title, "add steps on the 2027 map", () => go("map")])
+      ].filter(Boolean); return todo.length ? (
+        <div className="gset"><span className="lbl sm">Not tracking yet</span>{todo.map(([l, h, f]) => <button key={l} className="gchip" onClick={f}><b>{l}</b><span>{h}</span></button>)}</div>) : null; })()}
     </Card>
   );
 }
