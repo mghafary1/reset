@@ -166,7 +166,7 @@ function TradeView({ id, t, accounts, onEdit, onClose, onZoom }) {
   if (t.notes && t.notes.trim()) secs.push(["notes", "Notes"]);
   return (
     <article className="card s12 tj-view">
-      <div className="ch"><div><div className="hand">{nice(t.date, true)}{t.tin ? ` · ${clock(t.tin)}${t.tout ? " to " + clock(t.tout) : ""} CT` : ""}</div><h2 className="tj-title"><span className={`tj-dir ${(t.dir || "").toLowerCase()}`}>{t.dir}</span>{t.contract || "MNQ"} {t.size && t.size !== "1" ? `×${t.size} ` : ""}· {t.session}<span className="tj-acc">{a ? `${a.name} · ${a.type}` : acctLabel(accounts, t)}</span></h2></div>
+      <div className="ch"><div><div className="hand">{nice(t.date, true)}{t.tin ? ` · ${clock(t.tin)}${t.tout ? " to " + clock(t.tout) : ""} CT` : ""}</div><h2 className="tj-title"><span className={`tj-dir ${(t.dir || "").toLowerCase()}`}>{t.dir}</span>{t.contract || "MNQ"} {t.size && t.size !== "1" ? `×${t.size} ` : ""}· {t.session}<span className="tj-acc">{a ? (a.name.toLowerCase() === (a.type || "").toLowerCase() ? a.name : `${a.name} · ${a.type}`) : acctLabel(accounts, t)}</span></h2></div>
         <div className="row"><button className="ghost" onClick={onEdit}>Edit</button><button className="ghost" onClick={onClose}>Close</button></div></div>
       <div className="tj-big">
         <div><b className={c.net > 0 ? "up" : c.net < 0 ? "dn" : ""}>{usd(c.net)}</b><span>{c.fees ? "after fees" : "before fees"}</span></div>
@@ -238,7 +238,7 @@ export default function Trading() {
             <div><b>{pct(st.winRate)}</b><span>win rate{st.wins + st.losses ? ` · ${st.wins}W ${st.losses}L` : ""}</span></div>
             <div><b className={st.net > 0 ? "up" : st.net < 0 ? "dn" : ""}>{st.count ? usd(st.net) : "–"}</b><span>net</span></div>
             <div><b>{rr(st.avgR)}</b><span>average R</span></div>
-            <div><b>{st.pf == null ? "–" : st.pf === Infinity ? "∞" : st.pf.toFixed(2)}</b><span>profit factor</span></div>
+            <div><b>{st.pf == null ? "–" : st.pf === Infinity ? "No losses" : st.pf.toFixed(2)}</b><span>profit factor</span></div>
             <div><b>{pct(st.followed)}</b><span>followed plan</span></div>
           </div>
         </Card>
