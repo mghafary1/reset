@@ -8,7 +8,7 @@ import { BOOKS } from "./content.js";
 import { add, todayK, dayNum, pad, parse } from "./dates.js";
 
 // To add a module with its own data, add its collection name here.
-export const COLLECTIONS = ["days", "books", "trades", "jobs", "gym", "meals", "grocery", "notes", "todos", "settings"];
+export const COLLECTIONS = ["days", "books", "trades", "accounts", "jobs", "gym", "meals", "grocery", "notes", "todos", "settings"];
 
 function blank() {
   const S = {}; COLLECTIONS.forEach((c) => (S[c] = {}));
@@ -140,10 +140,11 @@ async function shrink(file) {
 }
 export const images = {
   get ready() { return !!(client && meta.user); },
-  async upload(file) {
+  /** Upload a picture (big photos shrunk). folder is optional, like "trades". */
+  async upload(file, folder) {
     if (!client || !meta.user) throw new Error("Sign in to add pictures.");
     const f = await shrink(file); const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : f.type === "image/gif" ? "gif" : "jpg";
-    const path = `${meta.user.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const path = `${meta.user.id}/${folder ? folder + "/" : ""}${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const { error } = await client.storage.from(BUCKET).upload(path, f, { contentType: f.type || "image/jpeg", upsert: false });
     if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Picture storage isn't set up yet." : error.message);
     return path;

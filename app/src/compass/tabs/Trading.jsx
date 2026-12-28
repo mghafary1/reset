@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useStore, update, remove, live, get, setting, setSetting, rUpdate, toast, buzz } from "../store.js";
 import { todayK, nid, short } from "../dates.js";
 import { Card, Ring, Icon, Empty, Field, AddRow, Check, Sheet, money, num, Seg } from "../ui.jsx";
+import { calc, stats, usd, rr, pct, ptsTxt, acctLabel } from "../../lib/trades.js";
 
 function LossCheck({ k }) {
   const { L } = useStore(); const limit = Number(setting(L, "dailyLoss", 0));
@@ -41,28 +42,15 @@ function Rules({ k }) {
 }
 
 function Journal() {
-  const { R } = useStore(); const [open, setOpen] = useState(false);
-  const ts = Object.entries(R.trades || {}).filter(([, t]) => t && !t.del).sort((a, b) => (b[1].date || "").localeCompare(a[1].date || ""));
-  const fol = ts.filter(([, t]) => t.followed === "Yes").length, pts = ts.reduce((a, [, t]) => a + (Number(t.result) || 0), 0);
-  const blank = { date: todayK(), kind: "Backtest", session: "NY", dir: "Long", setup: "", result: "", followed: "Yes", feel: "", link: "", notes: "" };
-  const [f, setF] = useState(blank); const s = (x) => (e) => setF({ ...f, [x]: e.target.value });
+  const { R } = useStore(); const accounts = R.accounts || {};
+  const ts = Object.entries(R.trades || {}).filter(([, t]) => t && !t.del).sort((a, b) => ((b[1].date || "") + (b[1].tin || "")).localeCompare((a[1].date || "") + (a[1].tin || "")));
+  const st = stats(ts.map(([, t]) => t));
   return (
-    <Card label="Trade journal" icon="chart" span={7} delay={120} right={<button className="pill acc" onClick={() => setOpen(true)}><Icon n="plus" s={12} w={2.6} /> Trade</button>}>
-      <div className="minis"><div><b className="num">{ts.length}</b><span>logged</span></div><div><b className="num">{ts.length ? Math.round((fol / ts.length) * 100) + "%" : "–"}</b><span>followed plan</span></div><div><b className="num">{ts.length ? (pts > 0 ? "+" : "") + Math.round(pts * 100) / 100 : "–"}</b><span>net points</span></div></div>
-      {ts.length ? <ul className="list">{ts.slice(0, 8).map(([id, t]) => <li key={id}><div><b>{t.kind} · {t.session} {t.dir}</b><span className="faint small">{short(t.date)}{t.setup ? " · " + t.setup : ""}</span></div><span className={`pill sm ${t.followed === "No" ? "badp" : ""}`}>{t.followed === "No" ? "Plan broken" : "Plan kept"}</span><b className="num">{t.result !== "" && t.result != null ? t.result + " pts" : ""}</b></li>)}</ul>
-        : <Empty icon="chart">No trades logged yet. Backtests and sim trades go here, and they're shared with Reset.</Empty>}
-      <Sheet open={open} onClose={() => setOpen(false)} title="Log a trade">
-        <form className="stack" onSubmit={(e) => { e.preventDefault(); if (rUpdate("trades", nid(), (t) => Object.assign(t, f))) { toast("Trade saved"); setF({ ...blank, kind: f.kind, session: f.session }); setOpen(false); } }}>
-          <div className="g2"><Field label="Date"><input type="date" value={f.date} onChange={s("date")} /></Field><Field label="Type"><select value={f.kind} onChange={s("kind")}><option>Backtest</option><option>Sim</option></select></Field></div>
-          <Seg value={f.session} onChange={(v) => setF({ ...f, session: v })} options={["Asia", "London", "NY"]} />
-          <Seg value={f.dir} onChange={(v) => setF({ ...f, dir: v })} options={["Long", "Short"]} />
-          <Field label="Setup and entry reason"><input value={f.setup} onChange={s("setup")} /></Field>
-          <div className="g2"><Field label="Result (pts)"><input type="number" step="any" inputMode="decimal" value={f.result} onChange={s("result")} /></Field><Field label="Followed the plan?"><select value={f.followed} onChange={s("followed")}><option>Yes</option><option>No</option></select></Field></div>
-          <Field label="How I felt before entering"><input value={f.feel} onChange={s("feel")} /></Field>
-          <Field label="Notes"><textarea value={f.notes} onChange={s("notes")} /></Field>
-          <button className="btn full">Save trade</button>
-        </form>
-      </Sheet>
+    <Card label="Trade journal" icon="chart" span={7} delay={120} right={<a className="pill acc" href="#trades"><Icon n="plus" s={12} w={2.6} /> Trade</a>}>
+      <div className="minis"><div><b className="num">{ts.length}</b><span>logged</span></div><div><b className="num">{pct(st.winRate)}</b><span>win rate</span></div><div><b className="num">{ts.length ? usd(st.net) : "–"}</b><span>net</span></div><div><b className="num">{rr(st.avgR)}</b><span>average R</span></div></div>
+      {ts.length ? <ul className="list">{ts.slice(0, 8).map(([id, t]) => { const c = calc(t); return <li key={id}><div><b>{t.dir} · {t.session} · {acctLabel(accounts, t)}</b><span className="faint small">{short(t.date)}{t.setup ? " · " + t.setup.split(/[.\n]/)[0] : ""}</span></div><span className={`pill sm ${t.followed === "No" ? "badp" : ""}`}>{t.followed === "No" ? "Plan broken" : "Plan kept"}</span><b className="num">{c.net == null ? ptsTxt(c.pts) : usd(c.net)}</b></li>; })}</ul>
+        : <Empty icon="chart">No trades logged yet. Paper, funded and live trades go here.</Empty>}
+      <a className="faint small" href="#trades">Open the full journal</a>
     </Card>
   );
 }
