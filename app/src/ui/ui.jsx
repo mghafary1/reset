@@ -54,7 +54,7 @@ export function DayNav({ sel, setSel }) {
     <Card className="daynav">
       <div className="dnav">
         <button onClick={() => setSel(add(sel, -1))} aria-label="Previous day">‹</button>
-        <div style={{ textAlign: "center" }}><div className="mute">{n >= 1 && n <= DAYS ? `Day ${n} of 30` : "Outside the 30 days"}</div><b className="serif" style={{ fontSize: 20 }}>{nice(sel)}{sel === todayK() ? " · today" : ""}</b></div>
+        <div style={{ textAlign: "center" }}><div className="mute">{n >= 1 && n <= DAYS ? `Day ${n} of ${DAYS}` : "Outside the reset"}</div><b className="serif" style={{ fontSize: 20 }}>{nice(sel)}{sel === todayK() ? " · today" : ""}</b></div>
         <button onClick={() => setSel(add(sel, 1))} aria-label="Next day">›</button>
       </div>
       <div style={{ margin: "16px auto 0", maxWidth: 560 }}><MonthDots sel={sel} onPick={setSel} /></div>

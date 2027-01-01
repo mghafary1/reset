@@ -2,7 +2,7 @@
 // The three focus items are Reset's "top 3" for the day, so planning here also counts in Reset.
 import { useState } from "react";
 import { useStore, update, get, live, rDay, rUpdateDay, rDone, TOTAL, setting, toast, buzz, MINS, planned } from "../store.js";
-import { todayK, add, nice, dow, hour, weekOf, resetDay, RESET_DAYS, RESET_START, monthK, nid } from "../dates.js";
+import { todayK, add, nice, dow, hour, weekOf, resetDay, RESET_DAYS, RESET_START, RESET_ENDED, monthK, nid } from "../dates.js";
 import { Card, Ring, Check, Dots, Icon, BufInput, AddRow, Empty, Bars, CountUp, money } from "../ui.jsx";
 import { go } from "../nav.js";
 import { DaySheet as GymSheet } from "./Body.jsx";
@@ -36,10 +36,10 @@ function Hero({ k }) {
         <h2>{p.direction || <span className="faint">No direction set yet. Give today one line below, or plan it tonight.</span>}</h2>
         <div className="row wrap gap8">
           <span className="pill">{s.done} of {s.total || 0} done</span>
-          {rd >= 1 && rd <= RESET_DAYS && <button className="pill acc" onClick={() => go("home")}>Reset day {rd} of {RESET_DAYS}</button>}
+          {rd >= 1 && rd <= RESET_DAYS && !RESET_ENDED && <button className="pill acc" onClick={() => go("home")}>Reset day {rd} of {RESET_DAYS}</button>}
         </div>
       </div>
-      {rd >= 1 && rd <= RESET_DAYS && <div className="mins">{[...MINS.map(([m, l]) => [m === "clean" ? "Clean" : l, !!(rDay(R, k).checks[m] || (m === "gym" && rDay(R, k).checks.rest))]), ["Prayers", (rDay(R, k).prayers || []).every(Boolean)], ["Planned", planned(R, k)]].map(([l, on]) => <button key={l} className={`min ${on ? "on" : ""}`} onClick={() => go("today")}><i>{on && <Icon n="check" s={11} w={3} />}</i>{l}</button>)}</div>}
+      {<div className="mins">{[...MINS.map(([m, l]) => [m === "clean" ? "Clean" : l, !!(rDay(R, k).checks[m] || (m === "gym" && rDay(R, k).checks.rest))]), ["Prayers", (rDay(R, k).prayers || []).every(Boolean)], ["Planned", planned(R, k)]].map(([l, on]) => <button key={l} className={`min ${on ? "on" : ""}`} onClick={() => go("today")}><i>{on && <Icon n="check" s={11} w={3} />}</i>{l}</button>)}</div>}
     </Card>
   );
 }
@@ -121,7 +121,7 @@ function Tonight({ k }) {
 
 function Glance({ k }) {
   const { L, R } = useStore();
-  const rd = resetDay(k), inReset = rd >= 1 && rd <= RESET_DAYS;
+  const rd = resetDay(k), inReset = rd >= 1 && rd <= RESET_DAYS && !RESET_ENDED;
   const limit = Number(setting(L, "dailyLoss", 0)); const pnl = (get(L, "pnl", k) || {}).entries || []; const net = pnl.reduce((a, x) => a + (Number(x.amt) || 0), 0);
   const jobs = Object.entries(R.jobs || {}).filter(([, j]) => j && !j.del);
   const due = jobs.filter(([, j]) => j.follow && j.follow <= k && ["Applied", "Interview"].includes(j.status)).length;
@@ -281,19 +281,40 @@ function Goals({ k }) {
   );
 }
 
-/** The 30-day reset: a ring for days done (gold) and one for minimums kept so far (blue). */
+/** The reset: a ring for days done (gold) and one for minimums kept (blue). Once it's over, a finished summary. */
 function ResetTile({ k }) {
   const { R } = useStore(); const rd = resetDay(k); const d = rDay(R, k);
-  const inR = rd >= 1 && rd <= RESET_DAYS; const thru = Math.min(Math.max(rd, 0), RESET_DAYS); const left = RESET_DAYS - thru;
+  const done = RESET_ENDED || rd > RESET_DAYS;
+  const inR = rd >= 1 && rd <= RESET_DAYS && !done; const thru = done ? RESET_DAYS : Math.min(Math.max(rd, 0), RESET_DAYS); const left = RESET_DAYS - thru;
   const plan3 = d.top3.filter((t) => t && t.trim());
   const kept = thru > 0 && TOTAL ? Array.from({ length: thru }, (_, i) => rDone(R, add(RESET_START, i)) / TOTAL).reduce((a, x) => a + x, 0) / thru : 0;
+  const full = Array.from({ length: thru }, (_, i) => rDone(R, add(RESET_START, i)) >= TOTAL).filter(Boolean).length;
   const pct = Math.round((thru / RESET_DAYS) * 100);
+  if (done) return (
+    <Card label="The reset · finished" icon="reset" span={3} delay={130} className="rtile">
+      <div className="rring">
+        <Ring v={1} size={132} stroke={9} color="var(--gold)">
+          <Ring v={kept} size={100} stroke={5} color="var(--acc)">
+            <b className="big">{RESET_DAYS}</b><span>days done</span>
+          </Ring>
+        </Ring>
+        <div className="rkey">
+          <span><i className="kg" />Dec 12 to Jan 1</span>
+          <span><i className="ka" />{Math.round(kept * 100)}% of minimums kept</span>
+          <span className="faint">{full} {full === 1 ? "day" : "days"} with every minimum</span>
+        </div>
+      </div>
+      <span className="lbl sm mt12">Today's plan</span>
+      {plan3.length ? <ol className="rplan">{plan3.map((t, i) => <li key={i}>{t}</li>)}</ol> : <p className="faint small">Nothing planned for today yet.</p>}
+      <button className="pill acc mt8" onClick={() => go("home")}>Look back at it</button>
+    </Card>
+  );
   return (
     <Card label="30-day reset" icon="reset" span={3} delay={130} className="rtile">
       <div className="rring">
         <Ring v={thru / RESET_DAYS} size={132} stroke={9} color="var(--gold)">
           <Ring v={kept} size={100} stroke={5} color="var(--acc)">
-            <b className="big">{thru ? <CountUp to={pct} /> : "–"}{thru > 0 && <small>%</small>}</b><span>{inR ? `day ${rd} of 30` : rd > RESET_DAYS ? "done" : "soon"}</span>
+            <b className="big">{thru ? <CountUp to={pct} /> : "–"}{thru > 0 && <small>%</small>}</b><span>{inR ? `day ${rd} of ${RESET_DAYS}` : "soon"}</span>
           </Ring>
         </Ring>
         <div className="rkey">

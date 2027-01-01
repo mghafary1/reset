@@ -3,9 +3,11 @@ export const VERSION = "2.6 · Dec 18";
 
 // App-wide settings you might want to change.
 
-// The 30 days: Dec 12, 2026 to Jan 10, 2027.
+// The reset: Dec 12, 2026. Planned for 30 days to Jan 10; he ended it on Jan 1, 2027 (21 days) when work started again.
 export const START = new Date(2026, 11, 12);
-export const DAYS = 30;
+export const DAYS = 21;
+export const ENDED = true;
+export const SPAN = "Dec 12 to Jan 1";
 
 // Supabase (same project as English with Ebru, so the same login works).
 // The publishable key is safe to share: data is protected by row-level security.

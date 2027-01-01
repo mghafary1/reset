@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStore, done, streak, live, settings, getDay, updateDay, getS, gymWeek } from "../lib/store.js";
-import { TOTAL, DAYS, START } from "../lib/config.js";
+import { TOTAL, DAYS, START, ENDED, SPAN } from "../lib/config.js";
 import { todayK, dayNum, nice, key, add } from "../lib/dates.js";
 import { QUOTES } from "../lib/content.js";
 import { usePrayerTimes, nextPrayer, ampm, leftText } from "../lib/prayer.js";
@@ -70,8 +70,8 @@ export default function Home({ go }) {
         <section className="card hero s8">
           {got >= TOTAL && <div className="kept-stamp">KEPT</div>}
           <div>
-            <div className="daybig">{n < 1 ? "Day 1" : n > DAYS ? "Done" : `Day ${n}`}</div>
-            <div className="mute dsub">{n < 1 ? `starts tomorrow, ${nice(key(START))}` : n > DAYS ? "30 days complete" : "of 30 · Dec 12 to Jan 10"}</div>
+            <div className="daybig">{ENDED || n > DAYS ? "Done" : n < 1 ? "Day 1" : `Day ${n}`}</div>
+            <div className="mute dsub">{ENDED || n > DAYS ? `${DAYS} days complete · ${SPAN}` : n < 1 ? `starts tomorrow, ${nice(key(START))}` : `of ${DAYS} · ${SPAN}`}</div>
             <div className="score"><b>{got}/{TOTAL}</b><span className="mute">minimums today</span></div>
           </div>
           <div><MonthDots onPick={(k) => go("today", k)} /><div className="mute" style={{ marginTop: 10 }}>Filled dots are kept days. Tap one to open it.</div></div>

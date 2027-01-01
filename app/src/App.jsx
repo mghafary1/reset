@@ -3,7 +3,7 @@
 // so each keeps its own styles. The shell (sidebar on a computer, tab rows on a phone) is in shell.css.
 import { useEffect, useRef, useState } from "react";
 import { useStore, auth } from "./lib/store.js";
-import { DAYS } from "./lib/config.js";
+import { DAYS, ENDED } from "./lib/config.js";
 import { todayK, dayNum, nice } from "./lib/dates.js";
 import { Toaster } from "./ui/ui.jsx";
 import { Icon, ToastHost } from "./compass/ui.jsx";
@@ -58,13 +58,13 @@ export const NAV = [
   { id: "body", label: "Body", icon: "body", subs: [P("body", "Overview", Body, "c"), P("gym", "Gym log", Gym, "r"), P("shopping", "Meals & shopping", Shopping, "r")] },
   { id: "mind", label: "Mind", icon: "mind", subs: [P("mind", "Overview", Mind, "c"), P("journal", "Journal", Journal, "r"), P("read", "Reading", Reading, "r"), P("notes", "Notes", Notes, "r")] },
   { id: "people", label: "People", icon: "people", subs: [P("people", "People", People, "c")] },
-  { id: "home", label: "30-day reset", icon: "reset", subs: [P("home", "Overview", Home, "r"), P("today", "Daily", RToday, "r"), P("tonight", "Tonight", Tonight, "r"), P("plan", "The plan", Plan, "r")] },
+  { id: "home", label: "The reset", icon: "reset", subs: [P("home", "Overview", Home, "r"), P("today", "Daily", RToday, "r"), P("tonight", "Tonight", Tonight, "r"), P("plan", "The plan", Plan, "r")] },
   { id: "todo", label: "To-do", icon: "check", subs: [P("todo", "To-do", Todo, "r")] },
   { id: "settings", label: "Settings", icon: "gear", subs: [P("settings", "Settings", SettingsPage, "x")] }
 ];
 // The computer rail: grouped, short labels.
 const RAIL = [["now", "map"], ["money", "career", "trading", "body", "mind", "people"], ["home", "todo"], ["settings"]];
-const SHORT = { now: "Today", home: "30 days", settings: "Settings" };
+const SHORT = { now: "Today", home: "Reset", settings: "Settings" };
 const ROUTES = {}; NAV.forEach((s) => s.subs.forEach((p) => (ROUTES[p.id] = { ...p, sec: s })));
 const ALIAS = { jobs: "career", more: "now" };
 const readHash = () => { const h = location.hash.slice(1); const id = ALIAS[h] || h; return ROUTES[id] ? id : "now"; };
@@ -139,9 +139,9 @@ export default function App() {
           ))}
         </nav>
         <div className="sh-rfoot" title={meta.status || "Saved on this device"}>
-          <svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="3" /><circle cx="23" cy="23" r="19" fill="none" stroke="var(--sh-cream)" strokeWidth="3" strokeLinecap="round" strokeDasharray={2 * Math.PI * 19} strokeDashoffset={2 * Math.PI * 19 * (1 - Math.max(0, Math.min(1, n / DAYS)))} transform="rotate(-90 23 23)" /></svg>
-          <b>{n < 1 ? "–" : n > DAYS ? "✓" : n}</b>
-          <span><i className={dotCls(meta.status)} />{n >= 1 && n <= DAYS ? "of 30" : "reset"}</span>
+          <svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="3" /><circle cx="23" cy="23" r="19" fill="none" stroke="var(--sh-cream)" strokeWidth="3" strokeLinecap="round" strokeDasharray={2 * Math.PI * 19} strokeDashoffset={2 * Math.PI * 19 * (1 - (ENDED ? 1 : Math.max(0, Math.min(1, n / DAYS))))} transform="rotate(-90 23 23)" /></svg>
+          <b>{ENDED || n > DAYS ? "✓" : n < 1 ? "–" : n}</b>
+          <span><i className={dotCls(meta.status)} />{ENDED || n > DAYS ? "done" : n >= 1 ? `of ${DAYS}` : "reset"}</span>
         </div>
       </aside>
       <div className="sh-main">

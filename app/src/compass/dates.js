@@ -17,7 +17,8 @@ export const addMonth = (mk, n) => { const [y, m] = mk.split("-").map(Number); c
 export const hour = () => new Date().getHours();
 export const ago = (k) => { if (!k) return null; const n = diff(k, todayK()); return n <= 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; };
 
-// Reset's 30 days: Dec 12, 2026 to Jan 10, 2027 (same as Reset's config).
+// The reset: Dec 12, 2026 to Jan 1, 2027 (21 days; ended early when work started again). Same as Reset's config.
 export const RESET_START = "2026-12-12";
-export const RESET_DAYS = 30;
+export const RESET_DAYS = 21;
+export const RESET_ENDED = true;
 export const resetDay = (k) => diff(RESET_START, k) + 1;
